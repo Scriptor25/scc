@@ -95,6 +95,12 @@ void scc::as::Instruction::Encode(
     for (auto i = mnemonic->FormBegin; i < mnemonic->FormEnd; ++i)
     {
         auto &form = m_Platform.ISA.Forms[i];
+
+        (void)form.Encoding;
+        (void)form.EncodingIndex;
+        (void)form.Name;
+        (void)form.Operands;
+        (void)form.RequiredFeatures;
     }
 
     Print(std::cerr << "TODO: ") << std::endl;

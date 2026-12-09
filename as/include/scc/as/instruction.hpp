@@ -5,8 +5,6 @@
 
 #include <scc/common.hpp>
 
-#include <memory>
-
 namespace scc::as
 {
     class Instruction : public Fragment
