@@ -6,54 +6,54 @@
 # compute fib of n, write result to stdout with format "fib(<n>) = <result>\n"
 _start:
     # setup stack
-    mov %rsp, $stack_top
+    mov $stack_top, %rsp
 
     # a = fib(10)
-    mov %rdi, $0x0A
+    mov $0x0A, %rdi
     call fib
 
-    mov %r12, %rax  # _12 = a
+    mov %rax, %r12  # _12 = a
 
     # write(1, format_string_0, FORMAT_STRING_0_LENGTH)
-    mov %rdi, $0x01
-    mov %rsi, $format_string_0
-    mov %rdx, $FORMAT_STRING_0_LENGTH
+    mov $0x01, %rdi
+    mov $format_string_0, %rsi
+    mov $FORMAT_STRING_0_LENGTH, %rdx
     call write
 
     # a = itoa(10, format_buffer, FORMAT_BUFFER_SIZE)
-    mov %rdi, $0x0A
-    mov %rsi, $format_buffer
-    mov %rdx, $FORMAT_BUFFER_SIZE
+    mov $0x0A, %rdi
+    mov $format_buffer, %rsi
+    mov $FORMAT_BUFFER_SIZE, %rdx
     call itoa
 
     # write(1, format_buffer, a)
-    mov %rdi, $0x01
-    mov %rsi, $format_buffer
-    mov %rdx, %rax
+    mov $0x01, %rdi
+    mov $format_buffer, %rsi
+    mov %rax, %rdx
     call write
 
     # write(1, format_string_1, FORMAT_STRING_1_LENGTH)
-    mov %rdi, $0x01
-    mov %rsi, $format_string_1
-    mov %rdx, $FORMAT_STRING_1_LENGTH
+    mov $0x01, %rdi
+    mov $format_string_1, %rsi
+    mov $FORMAT_STRING_1_LENGTH, %rdx
     call write
 
     # a = itoa(_12, format_buffer, FORMAT_BUFFER_SIZE)
-    mov %rdi, %r12
-    mov %rsi, $format_buffer
-    mov %rdx, $FORMAT_BUFFER_SIZE
+    mov %r12, %rdi
+    mov $format_buffer, %rsi
+    mov $FORMAT_BUFFER_SIZE, %rdx
     call itoa
 
     # write(1, format_buffer, a)
-    mov %rdi, $0x01
-    mov %rsi, $format_buffer
-    mov %rdx, %rax
+    mov $0x01, %rdi
+    mov $format_buffer, %rsi
+    mov %rax, %rdx
     call write
 
     # write(1, format_string_2, FORMAT_STRING_2_LENGTH)
-    mov %rdi, $0x01
-    mov %rsi, $format_string_2
-    mov %rdx, $FORMAT_STRING_2_LENGTH
+    mov $0x01, %rdi
+    mov $format_string_2, %rsi
+    mov $FORMAT_STRING_2_LENGTH, %rdx
     call write
 
     # exit(0)
@@ -66,23 +66,23 @@ fib:
     push %rbp
 
     # set base pointer
-    mov %rbp, %rsp
+    mov %rsp, %rbp
 
     # save registers
     push %rbx
 
-    mov %rax, $0x00 # a = 0
-    mov %rbx, $0x01 # b = 1
+    mov $0x00, %rax # a = 0
+    mov $0x01, %rbx # b = 1
 
 .loop:
-    cmp %rdi, $0x00
+    cmp $0x00, %rdi
     jle .done       # if n <= 0, goto .done
 
-    mov %rcx, %rax  # c = a
-    add %rcx, %rbx  # c += b
+    mov %rax, %rcx  # c = a
+    add %rbx, %rcx  # c += b
 
-    mov %rax, %rbx  # a = b
-    mov %rbx, %rcx  # b = c
+    mov %rbx, %rax  # a = b
+    mov %rcx, %rbx  # b = c
 
     dec %rdi        # n--
 
@@ -104,60 +104,62 @@ itoa:
     push %rbp
 
     # set base pointer
-    mov %rbp, %rsp
+    mov %rsp, %rbp
 
     # save registers
     push %rbx
 
-    mov %r8, %rdx   # _8 = count
+    mov %rdx, %r8   # _8 = count
 
-    mov %rcx, %rdx  # c = count
+    mov %rdx, %rcx  # c = count
     dec %rcx        # c--
 
-    mov %rax, %rdi  # a = value
+    mov %rdi, %rax  # a = value
 
-    mov (%rsi, %rcx), $0x00 # buffer[c] = 0
+    mov $0x00, (%rsi, %rcx) # buffer[c] = 0
     dec %rcx                # c--
 
 .loop:
-    cmp %rcx, $0x00
+    cmp $0x00, %rcx
     jl .done        # if c < 0, goto .done
 
     xor %rdx, %rdx  # d = 0
-    mov %rbx, $0x0A # b = 10
+    mov $0x0A, %rbx # b = 10
     div %rbx        # a = a / b, d = a % b
 
-    add %dl, $'0'   # d += '0'
+    add $'0', %dl   # d += '0'
 
-    mov (%rsi, %rcx), %dl   # buffer[c] = d
+    mov %dl, (%rsi, %rcx)   # buffer[c] = d
     dec %rcx                # c--
 
-    cmp %rax, $0x00
-    jne .loop   # if a != 0, goto .loop
+    test %rax, %rax
+    jnz .loop   # if a != 0, goto .loop
 
 .done:
-    mov %rax, %r8   # a = _8
-    sub %rax, %rcx  # a -= c
+    mov %r8, %rax   # a = _8
+    sub %rcx, %rax  # a -= c
     dec %rax        # a--
 
-    mov %r8, %rsi   # _8 = buffer
+    mov %rsi, %r8   # _8 = buffer
 
-    mov %r9, %rsi   # _9 = buffer
-    add %r9, %rcx   # _9 += c
+    mov %rsi, %r9   # _9 = buffer
+    add %rcx, %r9   # _9 += c
     inc %r9         # _9++
 
     xor %rcx, %rcx  # c = 0
 
 .shift_loop:
-    cmp %rcx, %rax
+    cmp %rax, %rcx
     jge .shift_done # if c >= a, goto .shift_done
 
-    mov %bl, (%r9)  # b = *_9
-    mov (%r8), %bl  # *_8 = b
+    mov (%r9), %bl  # b = *_9
+    mov %bl, (%r8)  # *_8 = b
 
     inc %r8     # _8++
     inc %r9     # _9++
     inc %rcx    # c++
+
+    jmp .shift_loop
 
 .shift_done:
     # restore registers
@@ -171,13 +173,13 @@ itoa:
 
 # void write(int fd, const void *buffer, int count)
 write:
-    mov %rax, $0x01 # a = 1
+    mov $0x01, %rax # a = 1
     syscall         # write
     retn
 
 # void exit(int value)
 exit:
-    mov %rax, $0x3C # a = 60
+    mov $0x3C, %rax # a = 60
     syscall         # exit
 
 .section .bss
