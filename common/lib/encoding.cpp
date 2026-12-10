@@ -1,4 +1,4 @@
-#include <scc/target.hpp>
+#include <scc/encoding.hpp>
 
 #include <limits>
 
@@ -15,7 +15,7 @@ namespace scc::platform
             const EncodingField &field,
             const std::span<const EncodingOperand> operands,
             const uint64_t instructionAddress,
-            const size_t instructionOffset)
+            const size_t instructionSize)
         {
             if (field.Source == EncodingValueSource::Constant)
             {
@@ -56,11 +56,11 @@ namespace scc::platform
                 return operand.MemoryDisplacement;
             case EncodingValueSource::Relative:
             {
-                if (instructionOffset > UINT64_MAX - instructionAddress ||
-                    field.PCRelativeBaseOffset > UINT64_MAX - instructionAddress - instructionOffset)
+                if (instructionSize > UINT64_MAX - instructionAddress ||
+                    field.PCRelativeBaseOffset > UINT64_MAX - instructionAddress - instructionSize)
                     return toolkit::make_error("PC-relative base address overflows the address space");
 
-                const auto pc = instructionAddress + instructionOffset + field.PCRelativeBaseOffset;
+                const auto pc = instructionAddress + instructionSize + field.PCRelativeBaseOffset;
                 if (operand.Immediate >= 0)
                 {
                     const auto target = static_cast<uint64_t>(operand.Immediate);
@@ -91,12 +91,22 @@ namespace scc::platform
         }
     }
 
-    toolkit::result<std::vector<uint8_t>> Encode(
+    toolkit::result<std::vector<uint8_t>> EncodeInstruction(
         const InstructionEncoding &encoding,
         const std::span<const EncodingOperand> operands,
-        const TargetEndianness endianness,
-        const uint64_t instructionAddress)
+        const uint64_t instructionAddress,
+        const TargetEndianness endianness)
     {
+        size_t instructionSize{};
+        for (const auto &unit : encoding.Units)
+        {
+            if (unit.BitWidth == 0 || unit.BitWidth > 64 || unit.BitWidth % 8 != 0)
+                return toolkit::make_error(
+                    "invalid encoding unit width {}, expected a non-zero byte multiple up to 64",
+                    unit.BitWidth);
+            instructionSize += unit.BitWidth / 8;
+        }
+
         std::vector<uint8_t> result;
 
         for (const auto &unit : encoding.Units)
@@ -117,8 +127,7 @@ namespace scc::platform
                 if (field.Scale <= 0)
                     return toolkit::make_error("encoding field scale must be positive");
 
-                const auto instructionOffset = result.size() + byteWidth;
-                auto rawResult = get_field_value(field, operands, instructionAddress, instructionOffset);
+                auto rawResult = get_field_value(field, operands, instructionAddress, instructionSize);
                 if (!rawResult)
                     return rawResult.error();
 
