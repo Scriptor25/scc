@@ -8,14 +8,15 @@ namespace scc::as
     class Align : public Fragment
     {
     public:
-        explicit Align(uint8_t alignment);
+        explicit Align(std::uint8_t alignment);
 
-        [[nodiscard]] uint8_t GetAlignment() const;
+        [[nodiscard]] std::uint8_t GetAlignment() const;
 
         std::ostream &Print(std::ostream &stream) const override;
-        void Encode(std::vector<uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table) const override;
+        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table) const override;
+        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table, std::size_t offset) const override;
 
     private:
-        uint8_t m_Alignment;
+        std::uint8_t m_Alignment;
     };
 }
