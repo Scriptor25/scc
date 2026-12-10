@@ -211,20 +211,40 @@ namespace scc::platform
         Register Name{};
     };
 
-    enum class EncodingKind
+    enum class EncodingOperationKind
     {
-        X86_ModRM,
-        X86_OpcodePlusRegister,
-        X86_Group,
-        X86_Relative,
-        X86_NoOperands,
+        BYTE,
+        OPCODE_PLUS_REGISTER,
+        MOD_RM,
+        IMMEDIATE,
+    };
 
-        RISCV_R,
-        RISCV_I,
-        RISCV_S,
-        RISCV_B,
-        RISCV_U,
-        RISCV_J,
+    struct EncodingOperation
+    {
+        EncodingOperationKind Kind{};
+        uint8_t Value{};
+        uint16_t OperandIndex{};
+        uint16_t RegOperandIndex{};
+        uint16_t RmOperandIndex{};
+        bool RegFieldIsOpcodeExtension{};
+        uint8_t RegFieldOpcodeExtension{};
+        uint8_t ImmediateSize{};
+        bool ImmediateSigned{};
+        bool Relative{};
+    };
+
+    struct EncodingVariant
+    {
+        std::vector<uint8_t> Prefixes;
+        std::vector<EncodingOperation> Operations;
+        bool RexW{};
+        bool OperandSizeOverride{};
+        uint8_t OperandWidth{};
+    };
+
+    struct InstructionEncoding : EncodingVariant
+    {
+        std::vector<EncodingVariant> Variants;
     };
 
     struct InstructionForm
@@ -233,8 +253,8 @@ namespace scc::platform
 
         std::vector<OperandConstraint> Operands;
 
-        EncodingKind Encoding;
-        uint32_t EncodingIndex;
+        InstructionEncoding Encoding;
+        uint32_t EncodingIndex{};
 
         TargetFeatures RequiredFeatures;
     };
