@@ -21,6 +21,22 @@ namespace scc::platform::x86
                    (operand.RegisterWidth == 8 && operand.Register >= 4 && !operand.HighByteRegister);
         }
 
+        [[nodiscard]] toolkit::result<> validate_register(const Operand &operand, const uint8_t bit_width)
+        {
+            if (operand.Kind != OperandKind::REGISTER)
+                return toolkit::make_error("operand is not a register");
+            if (operand.Register > 15)
+                return toolkit::make_error("register code {} exceeds 15", operand.Register);
+            if (bit_width != 64 && operand.Register > 7)
+                return toolkit::make_error("extended registers require 64-bit mode");
+            if (operand.HighByteRegister && (operand.RegisterWidth != 8 || operand.Register > 3))
+                return toolkit::make_error("high-byte registers must use an 8-bit register code from 0 to 3");
+            if (bit_width != 64 && operand.RegisterWidth == 8 &&
+                operand.Register >= 4 && !operand.HighByteRegister)
+                return toolkit::make_error("low-byte registers SPL, BPL, SIL, and DIL require 64-bit mode");
+            return {};
+        }
+
         [[nodiscard]] toolkit::result<uint8_t> get_register_code(
             const std::span<const Operand> operands,
             const size_t operand_index)
@@ -122,7 +138,7 @@ namespace scc::platform::x86
                 else
                 {
                     bytes.push_back(static_cast<uint8_t>(((reg & 7) << 3) | 6));
-                    return append_signed(bytes, memory.Displacement, 2);
+                    return append_unsigned(bytes, static_cast<uint16_t>(memory.Displacement), 2);
                 }
 
                 uint8_t mod{};
@@ -180,7 +196,11 @@ namespace scc::platform::x86
             if (displacement_size == 1)
                 return append_signed(bytes, memory.Displacement, 1);
             if (displacement_size == 4)
+            {
+                if (!memory.HasBaseRegister && address_width == 32)
+                    return append_unsigned(bytes, static_cast<uint32_t>(memory.Displacement), 4);
                 return append_signed(bytes, memory.Displacement, 4);
+            }
             if (memory.HasBaseRegister && (base & 7) == 5)
                 return append_signed(bytes, 0, 1);
             return {};
@@ -195,10 +215,15 @@ namespace scc::platform::x86
     {
         if (!encoding.Variants.empty())
         {
+            std::vector<EncodingVariant> variants;
+            if (!encoding.Operations.empty() || !encoding.Prefixes.empty() || encoding.RexW ||
+                encoding.OperandSizeOverride || encoding.OperandWidth != 0)
+                variants.push_back(static_cast<const EncodingVariant &>(encoding));
+            variants.insert(variants.end(), encoding.Variants.begin(), encoding.Variants.end());
+
             std::vector<uint8_t> shortest;
             bool found{};
-
-            for (const auto &variant : encoding.Variants)
+            for (const auto &variant : variants)
             {
                 InstructionEncoding candidate;
                 candidate.Prefixes = variant.Prefixes;
@@ -210,7 +235,6 @@ namespace scc::platform::x86
                 auto result = EncodeInstruction(candidate, operands, bit_width, address);
                 if (!result)
                     continue;
-
                 if (!found || result.value().size() < shortest.size())
                 {
                     shortest = std::move(result.value());
@@ -240,8 +264,8 @@ namespace scc::platform::x86
             {
                 auto code = get_register_code(operands, operation.OperandIndex);
                 if (!code) return code;
-                if (bit_width != 64 && code.value() > 7)
-                    return toolkit::make_error("extended registers require 64-bit mode");
+                auto validation = validate_register(operands[operation.OperandIndex], bit_width);
+                if (!validation) return validation;
                 rex_b |= code.value() >= 8;
                 requires_rex |= register_requires_rex(operands[operation.OperandIndex]);
             }
@@ -251,9 +275,9 @@ namespace scc::platform::x86
                 {
                     auto code = get_register_code(operands, operation.RegOperandIndex);
                     if (!code) return code;
+                    auto validation = validate_register(operands[operation.RegOperandIndex], bit_width);
+                    if (!validation) return validation;
                     rex_r |= code.value() >= 8;
-                    if (bit_width != 64 && code.value() > 7)
-                        return toolkit::make_error("extended registers require 64-bit mode");
                     requires_rex |= register_requires_rex(operands[operation.RegOperandIndex]);
                     has_high_byte_register |= operands[operation.RegOperandIndex].HighByteRegister;
                 }
@@ -262,10 +286,8 @@ namespace scc::platform::x86
                 const auto &rm_operand = operands[operation.RmOperandIndex];
                 if (rm_operand.Kind == OperandKind::REGISTER)
                 {
-                    if (rm_operand.Register > 15)
-                        return toolkit::make_error("register code {} exceeds 15", rm_operand.Register);
-                    if (bit_width != 64 && rm_operand.Register > 7)
-                        return toolkit::make_error("extended registers require 64-bit mode");
+                    auto validation = validate_register(rm_operand, bit_width);
+                    if (!validation) return validation;
                     rex_b |= rm_operand.Register >= 8;
                     requires_rex |= register_requires_rex(rm_operand);
                     has_high_byte_register |= rm_operand.HighByteRegister;
