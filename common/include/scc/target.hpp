@@ -274,12 +274,6 @@ namespace scc::platform
         int64_t MemoryDisplacement{};
     };
 
-    [[nodiscard]] toolkit::result<std::vector<uint8_t>> Encode(
-        const InstructionEncoding &encoding,
-        std::span<const EncodingOperand> operands,
-        TargetEndianness endianness,
-        uint64_t instructionAddress = 0);
-
     enum class EncodingKind
     {
         X86_ModRM,
