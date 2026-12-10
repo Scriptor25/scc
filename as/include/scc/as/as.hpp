@@ -7,7 +7,7 @@
 
 namespace scc::as
 {
-    using Immediate = uint64_t;
+    using Immediate = std::uint64_t;
 
     class Parser;
     class Writer;
@@ -37,11 +37,10 @@ namespace scc::as
 
     struct FixupTableEntry
     {
-        size_t Offset;
-        size_t Size;
-        size_t Subtract;
+        std::size_t Offset;
+        const Fragment *User;
     };
 
-    using SymbolTable = std::unordered_map<const Symbol *, size_t>;
+    using SymbolTable = std::unordered_map<const Symbol *, std::size_t>;
     using FixupTable = std::unordered_map<const Symbol *, std::vector<FixupTableEntry>>;
 }

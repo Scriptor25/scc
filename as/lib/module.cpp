@@ -106,24 +106,21 @@ void scc::as::Module::Encode(std::vector<uint8_t> &buffer) const
         {
             auto &fragment = (*section)[i];
 
+            const auto address = buffer.size();
+
             for (auto symbols = GetSymbols(*section, i); const auto *symbol : symbols)
             {
-                const auto address = buffer.size();
-
-                for (auto &[offset, size, subtract] : fixup_table[symbol])
-                {
-                    const auto value = address - subtract;
-                    const auto little = m_Platform.ISA.Endianness == platform::TargetEndianness::LittleEndian;
-
-                    for (size_t x = 0; x < size; ++x)
-                    {
-                        const auto shift = (little ? x : size - x - 1) * 8;
-                        buffer[offset + x] = value >> shift & 0xFF;
-                    }
-                }
-
                 symbol_table[symbol] = address;
-                fixup_table.erase(symbol);
+
+                auto it = fixup_table.find(symbol);
+                if (it == fixup_table.end())
+                    continue;
+
+                const auto entries = std::move(it->second);
+                fixup_table.erase(it);
+
+                for (const auto &[offset, user] : entries)
+                    user->Encode(buffer, symbol_table, fixup_table, offset);
             }
 
             fragment.Encode(buffer, symbol_table, fixup_table);
