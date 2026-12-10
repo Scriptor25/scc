@@ -31,16 +31,16 @@ namespace scc::as
 
             iterator &operator++()
             {
-                if (index == ~size_t())
+                if (index == ~std::size_t())
                     return *this;
 
                 if (++index >= operands.size())
-                    index = ~size_t();
+                    index = ~std::size_t();
 
                 return *this;
             }
 
-            size_t index;
+            std::size_t index;
             collection_type &operands;
         };
 
@@ -54,11 +54,11 @@ namespace scc::as
 
         [[nodiscard]] Mnemonic GetMnemonic() const;
 
-        [[nodiscard]] size_t GetOperandCount() const;
+        [[nodiscard]] std::size_t GetOperandCount() const;
 
-        Operand &operator[](size_t index);
+        Operand &operator[](std::size_t index);
 
-        [[nodiscard]] const Operand &operator[](size_t index) const;
+        [[nodiscard]] const Operand &operator[](std::size_t index) const;
 
         iterator<false> begin();
         iterator<false> end();
@@ -67,7 +67,8 @@ namespace scc::as
         [[nodiscard]] iterator<true> end() const;
 
         std::ostream &Print(std::ostream &stream) const override;
-        void Encode(std::vector<uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table) const override;
+        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table) const override;
+        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table, std::size_t offset) const override;
 
     private:
         const Platform &m_Platform;
