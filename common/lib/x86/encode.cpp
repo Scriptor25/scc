@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
 #include <vector>
 
 namespace scc::platform::x86
@@ -94,6 +95,7 @@ namespace scc::platform::x86
             const uint8_t reg,
             const MemoryOperand &memory,
             const uint8_t address_width,
+            const uint8_t bit_width,
             bool &rex_b,
             bool &rex_x,
             std::vector<RelativeFixup> &fixups)
@@ -162,9 +164,10 @@ namespace scc::platform::x86
 
             rex_b = memory.HasBaseRegister && base >= 8;
             rex_x = memory.HasIndexRegister && index >= 8;
-            const bool needs_sib = memory.HasIndexRegister || !memory.HasBaseRegister ||
-                                   (memory.HasBaseRegister && (base & 7) == 4);
-            const auto rm = static_cast<uint8_t>(needs_sib ? 4 : base & 7);
+            const bool needs_sib = memory.HasIndexRegister ||
+                                   (memory.HasBaseRegister && (base & 7) == 4) ||
+                                   (!memory.HasBaseRegister && bit_width == 64);
+            const auto rm = static_cast<uint8_t>(needs_sib ? 4 : memory.HasBaseRegister ? base & 7 : 5);
             uint8_t mod{};
             uint8_t displacement_size{};
             if (!memory.HasBaseRegister)
@@ -411,7 +414,8 @@ namespace scc::platform::x86
                         ? address_width
                         : rm_operand.Memory.AddressWidth;
                     auto memory_result = encode_memory(
-                        bytes, reg, rm_operand.Memory, memory_address_width, memory_rex_b, memory_rex_x, fixups);
+                        bytes, reg, rm_operand.Memory, memory_address_width, bit_width,
+                        memory_rex_b, memory_rex_x, fixups);
                     if (!memory_result) return memory_result;
                     if (memory_rex_b != (rm_operand.Memory.HasBaseRegister && rm_operand.Memory.BaseRegister >= 8) ||
                         memory_rex_x != (rm_operand.Memory.HasIndexRegister && rm_operand.Memory.IndexRegister >= 8))
@@ -430,7 +434,9 @@ namespace scc::platform::x86
                     return toolkit::make_error("operand {} must be an immediate or relative value", operation.OperandIndex);
                 if (operation.Relative || operand.Kind == OperandKind::RELATIVE)
                 {
-                    fixups.push_back({ .Offset = bytes.size(), .Width = operation.ImmediateSize, .Target = operand.Kind == OperandKind::RELATIVE ? operand.RelativeTarget : static_cast<uint64_t>(operand.Immediate) });
+                    if (operand.Kind != OperandKind::RELATIVE)
+                        return toolkit::make_error("relative encoding requires a relative operand");
+                    fixups.push_back({ .Offset = bytes.size(), .Width = operation.ImmediateSize, .Target = operand.RelativeTarget });
                     bytes.resize(bytes.size() + operation.ImmediateSize);
                 }
                 else if (operation.ImmediateSigned)
@@ -450,6 +456,8 @@ namespace scc::platform::x86
             }
         }
 
+        if (bytes.size() > 15)
+            return toolkit::make_error("x86 instruction exceeds the architectural 15-byte maximum");
         if (address > UINT64_MAX - bytes.size())
             return toolkit::make_error("instruction address overflows while computing relative operands");
         const auto instruction_end = address + bytes.size();
