@@ -211,6 +211,68 @@ namespace scc::platform
         Register Name{};
     };
 
+    enum class EncodingValueSource
+    {
+        Register,
+        Immediate,
+        MemoryBase,
+        MemoryIndex,
+        MemoryDisplacement,
+        Relative,
+        Constant,
+    };
+
+    struct EncodingBitSlice
+    {
+        uint8_t SourceOffset{};
+        uint8_t TargetOffset{};
+        uint8_t Width{};
+    };
+
+    struct EncodingField
+    {
+        EncodingValueSource Source{};
+        uint16_t OperandIndex{};
+
+        uint8_t Width{};
+        bool Signed{};
+
+        int64_t Scale{ 1 };
+        uint64_t Constant{};
+
+        uint8_t PCRelativeBaseOffset{};
+
+        std::vector<EncodingBitSlice> Slices;
+    };
+
+    struct EncodingUnit
+    {
+        uint8_t BitWidth{};
+        uint64_t Value{};
+
+        std::vector<EncodingField> Fields;
+    };
+
+    struct InstructionEncoding
+    {
+        std::vector<EncodingUnit> Units;
+    };
+
+    struct EncodingOperand
+    {
+        uint64_t Register{};
+
+        int64_t Immediate{};
+
+        bool HasMemoryBase{};
+        uint64_t MemoryBase{};
+
+        bool HasMemoryIndex{};
+        uint64_t MemoryIndex{};
+
+        int64_t MemoryDisplacement{};
+    };
+
     enum class EncodingKind
     {
         X86_ModRM,
@@ -235,6 +297,8 @@ namespace scc::platform
 
         EncodingKind Encoding;
         uint32_t EncodingIndex;
+
+        InstructionEncoding EncodingDescription;
 
         TargetFeatures RequiredFeatures;
     };
