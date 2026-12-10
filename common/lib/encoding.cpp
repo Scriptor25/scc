@@ -129,7 +129,7 @@ namespace scc::platform
 
                 auto rawResult = get_field_value(field, operands, instructionAddress, instructionSize);
                 if (!rawResult)
-                    return rawResult.error();
+                    return rawResult;
 
                 const auto raw = rawResult.value();
                 if (raw % field.Scale != 0)
