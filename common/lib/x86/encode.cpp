@@ -12,8 +12,14 @@ namespace scc::platform::x86
         {
             size_t Offset{};
             uint8_t Width{};
-            int64_t Target{};
+            uint64_t Target{};
         };
+
+        [[nodiscard]] bool register_requires_rex(const Operand &operand)
+        {
+            return operand.Register >= 8 ||
+                   (operand.RegisterWidth == 8 && operand.Register >= 4 && !operand.HighByteRegister);
+        }
 
         [[nodiscard]] toolkit::result<uint8_t> get_register_code(
             const std::span<const Operand> operands,
@@ -201,8 +207,10 @@ namespace scc::platform::x86
             {
                 auto code = get_register_code(operands, operation.OperandIndex);
                 if (!code) return code;
+                if (bit_width != 64 && code.value() > 7)
+                    return toolkit::make_error("extended registers require 64-bit mode");
                 rex_b |= code.value() >= 8;
-                requires_rex |= code.value() >= 8;
+                requires_rex |= register_requires_rex(operands[operation.OperandIndex]);
             }
             else if (operation.Kind == EncodingOperationKind::MOD_RM)
             {
@@ -211,7 +219,9 @@ namespace scc::platform::x86
                     auto code = get_register_code(operands, operation.RegOperandIndex);
                     if (!code) return code;
                     rex_r |= code.value() >= 8;
-                    requires_rex |= code.value() >= 8;
+                    if (bit_width != 64 && code.value() > 7)
+                        return toolkit::make_error("extended registers require 64-bit mode");
+                    requires_rex |= register_requires_rex(operands[operation.RegOperandIndex]);
                     has_high_byte_register |= operands[operation.RegOperandIndex].HighByteRegister;
                 }
                 if (operation.RmOperandIndex >= operands.size())
@@ -221,14 +231,20 @@ namespace scc::platform::x86
                 {
                     if (rm_operand.Register > 15)
                         return toolkit::make_error("register code {} exceeds 15", rm_operand.Register);
+                    if (bit_width != 64 && rm_operand.Register > 7)
+                        return toolkit::make_error("extended registers require 64-bit mode");
                     rex_b |= rm_operand.Register >= 8;
-                    requires_rex |= rm_operand.Register >= 8;
+                    requires_rex |= register_requires_rex(rm_operand);
                     has_high_byte_register |= rm_operand.HighByteRegister;
                 }
                 else if (rm_operand.Kind == OperandKind::MEMORY)
                 {
                     requires_rex |= (rm_operand.Memory.HasBaseRegister && rm_operand.Memory.BaseRegister >= 8) ||
                                     (rm_operand.Memory.HasIndexRegister && rm_operand.Memory.IndexRegister >= 8);
+                    if (bit_width != 64 &&
+                        ((rm_operand.Memory.HasBaseRegister && rm_operand.Memory.BaseRegister >= 8) ||
+                         (rm_operand.Memory.HasIndexRegister && rm_operand.Memory.IndexRegister >= 8)))
+                        return toolkit::make_error("extended registers require 64-bit mode");
                     rex_b |= rm_operand.Memory.HasBaseRegister && rm_operand.Memory.BaseRegister >= 8;
                     rex_x |= rm_operand.Memory.HasIndexRegister && rm_operand.Memory.IndexRegister >= 8;
                 }
@@ -241,6 +257,12 @@ namespace scc::platform::x86
             return toolkit::make_error("high-byte registers cannot be encoded when a REX prefix is required");
         if (encoding.RexW && bit_width != 64)
             return toolkit::make_error("REX.W is only available in 64-bit mode");
+        if (encoding.OperandWidth != 0 &&
+            encoding.OperandWidth != 8 && encoding.OperandWidth != 16 &&
+            encoding.OperandWidth != 32 && encoding.OperandWidth != 64)
+            return toolkit::make_error("invalid x86 operand width {}", encoding.OperandWidth);
+        if (encoding.OperandWidth == 64 && bit_width != 64)
+            return toolkit::make_error("64-bit operands require 64-bit mode");
 
         uint8_t segment_prefix{};
         uint8_t address_width{};
@@ -264,10 +286,15 @@ namespace scc::platform::x86
         if (address_width == 0)
             address_width = bit_width;
 
+        const auto default_operand_width = bit_width == 16 ? 16 : 32;
+        const bool operand_size_override = encoding.OperandSizeOverride ||
+            (encoding.OperandWidth != 0 && encoding.OperandWidth != 8 &&
+             encoding.OperandWidth != default_operand_width && encoding.OperandWidth != 64);
+
         std::vector<uint8_t> prefixes = encoding.Prefixes;
         if (segment_prefix != 0 && std::find(prefixes.begin(), prefixes.end(), segment_prefix) == prefixes.end())
             prefixes.push_back(segment_prefix);
-        if (encoding.OperandSizeOverride && std::find(prefixes.begin(), prefixes.end(), 0x66) == prefixes.end())
+        if (operand_size_override && std::find(prefixes.begin(), prefixes.end(), 0x66) == prefixes.end())
             prefixes.push_back(0x66);
         if (address_width != bit_width)
         {
@@ -281,9 +308,10 @@ namespace scc::platform::x86
         }
         bytes.insert(bytes.end(), prefixes.begin(), prefixes.end());
 
-        const bool emit_rex = bit_width == 64 && (requires_rex || rex_r || rex_x || rex_b);
+        const bool rex_w = encoding.RexW || encoding.OperandWidth == 64;
+        const bool emit_rex = bit_width == 64 && (requires_rex || rex_r || rex_x || rex_b || rex_w);
         if (emit_rex)
-            bytes.push_back(static_cast<uint8_t>(0x40 | (encoding.RexW ? 8 : 0) |
+            bytes.push_back(static_cast<uint8_t>(0x40 | (rex_w ? 8 : 0) |
                                                  (rex_r ? 4 : 0) | (rex_x ? 2 : 0) | (rex_b ? 1 : 0)));
 
         for (const auto &operation : encoding.Operations)
@@ -345,7 +373,7 @@ namespace scc::platform::x86
                     return toolkit::make_error("operand {} must be an immediate or relative value", operation.OperandIndex);
                 if (operation.Relative || operand.Kind == OperandKind::RELATIVE)
                 {
-                    fixups.push_back({ .Offset = bytes.size(), .Width = operation.ImmediateSize, .Target = operand.Immediate });
+                    fixups.push_back({ .Offset = bytes.size(), .Width = operation.ImmediateSize, .Target = operand.Kind == OperandKind::RELATIVE ? operand.RelativeTarget : static_cast<uint64_t>(operand.Immediate) });
                     bytes.resize(bytes.size() + operation.ImmediateSize);
                 }
                 else if (operation.ImmediateSigned)
@@ -370,9 +398,7 @@ namespace scc::platform::x86
         const auto instruction_end = address + bytes.size();
         for (const auto &fixup : fixups)
         {
-            if (fixup.Target < 0)
-                return toolkit::make_error("negative relative target address {}", fixup.Target);
-            const auto target = static_cast<uint64_t>(fixup.Target);
+            const auto target = fixup.Target;
             int64_t displacement{};
             if (target >= instruction_end)
             {

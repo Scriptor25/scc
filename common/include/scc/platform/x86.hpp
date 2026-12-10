@@ -37,6 +37,7 @@ namespace scc::platform::x86
         bool HighByteRegister{};
         MemoryOperand Memory;
         int64_t Immediate{};
+        uint64_t RelativeTarget{};
     };
 
     [[nodiscard]] toolkit::result<std::vector<uint8_t>> EncodeInstruction(

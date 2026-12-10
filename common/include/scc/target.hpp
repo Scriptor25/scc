@@ -239,6 +239,7 @@ namespace scc::platform
         std::vector<EncodingOperation> Operations;
         bool RexW{};
         bool OperandSizeOverride{};
+        uint8_t OperandWidth{};
     };
 
     struct InstructionForm
@@ -248,6 +249,7 @@ namespace scc::platform
         std::vector<OperandConstraint> Operands;
 
         InstructionEncoding Encoding;
+        uint32_t EncodingIndex{};
 
         TargetFeatures RequiredFeatures;
     };
