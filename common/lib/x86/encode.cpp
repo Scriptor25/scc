@@ -259,6 +259,8 @@ namespace scc::platform::x86
 
         if (bit_width != 16 && bit_width != 32 && bit_width != 64)
             return toolkit::make_error("unsupported x86 execution mode {}", bit_width);
+        if (encoding.Operations.empty())
+            return toolkit::make_error("x86 instruction encoding has no operations");
 
         std::vector<uint8_t> bytes;
         std::vector<RelativeFixup> fixups;
