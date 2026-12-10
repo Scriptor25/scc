@@ -211,82 +211,34 @@ namespace scc::platform
         Register Name{};
     };
 
-    enum class EncodingValueSource
+    enum class EncodingOperationKind
     {
-        Register,
-        Immediate,
-        MemoryBase,
-        MemoryIndex,
-        MemoryDisplacement,
-        Relative,
-        Constant,
+        BYTE,
+        OPCODE_PLUS_REGISTER,
+        MOD_RM,
+        IMMEDIATE,
     };
 
-    struct EncodingBitSlice
+    struct EncodingOperation
     {
-        uint8_t SourceOffset{};
-        uint8_t TargetOffset{};
-        uint8_t Width{};
-    };
-
-    struct EncodingField
-    {
-        EncodingValueSource Source{};
+        EncodingOperationKind Kind{};
+        uint8_t Value{};
         uint16_t OperandIndex{};
-
-        uint8_t Width{};
-        bool Signed{};
-
-        int64_t Scale{ 1 };
-        uint64_t Constant{};
-
-        uint8_t PCRelativeBaseOffset{};
-
-        std::vector<EncodingBitSlice> Slices;
-    };
-
-    struct EncodingUnit
-    {
-        uint8_t BitWidth{};
-        uint64_t Value{};
-
-        std::vector<EncodingField> Fields;
+        uint16_t RegOperandIndex{};
+        uint16_t RmOperandIndex{};
+        bool RegFieldIsOpcodeExtension{};
+        uint8_t RegFieldOpcodeExtension{};
+        uint8_t ImmediateSize{};
+        bool ImmediateSigned{};
+        bool Relative{};
     };
 
     struct InstructionEncoding
     {
-        std::vector<EncodingUnit> Units;
-    };
-
-    struct EncodingOperand
-    {
-        uint64_t Register{};
-
-        int64_t Immediate{};
-
-        bool HasMemoryBase{};
-        uint64_t MemoryBase{};
-
-        bool HasMemoryIndex{};
-        uint64_t MemoryIndex{};
-
-        int64_t MemoryDisplacement{};
-    };
-
-    enum class EncodingKind
-    {
-        X86_ModRM,
-        X86_OpcodePlusRegister,
-        X86_Group,
-        X86_Relative,
-        X86_NoOperands,
-
-        RISCV_R,
-        RISCV_I,
-        RISCV_S,
-        RISCV_B,
-        RISCV_U,
-        RISCV_J,
+        std::vector<uint8_t> Prefixes;
+        std::vector<EncodingOperation> Operations;
+        bool RexW{};
+        bool OperandSizeOverride{};
     };
 
     struct InstructionForm
@@ -295,10 +247,7 @@ namespace scc::platform
 
         std::vector<OperandConstraint> Operands;
 
-        EncodingKind Encoding;
-        uint32_t EncodingIndex;
-
-        InstructionEncoding EncodingDescription;
+        InstructionEncoding Encoding;
 
         TargetFeatures RequiredFeatures;
     };
