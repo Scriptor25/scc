@@ -26,6 +26,7 @@ namespace scc::platform::x86
         uint8_t AddressWidth{};
         int64_t Displacement{};
         bool RIPRelative{};
+        uint64_t RIPRelativeTarget{};
         uint8_t SegmentPrefix{};
     };
 

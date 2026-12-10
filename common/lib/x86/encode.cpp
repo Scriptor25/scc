@@ -79,7 +79,8 @@ namespace scc::platform::x86
             const MemoryOperand &memory,
             const uint8_t address_width,
             bool &rex_b,
-            bool &rex_x)
+            bool &rex_x,
+            std::vector<RelativeFixup> &fixups)
         {
             if (memory.Scale != 1 && memory.Scale != 2 && memory.Scale != 4 && memory.Scale != 8)
                 return toolkit::make_error("invalid x86 memory scale {}", memory.Scale);
@@ -89,7 +90,9 @@ namespace scc::platform::x86
                 if (address_width != 64 || memory.HasBaseRegister || memory.HasIndexRegister)
                     return toolkit::make_error("RIP-relative addressing requires a 64-bit address and no base/index");
                 bytes.push_back(static_cast<uint8_t>(((reg & 7) << 3) | 5));
-                return append_signed(bytes, memory.Displacement, 4);
+                fixups.push_back({ .Offset = bytes.size(), .Width = 4, .Target = memory.RIPRelativeTarget });
+                bytes.resize(bytes.size() + 4);
+                return {};
             }
 
             if (address_width == 16)
@@ -293,6 +296,8 @@ namespace scc::platform::x86
             return toolkit::make_error("invalid x86 operand width {}", encoding.OperandWidth);
         if (encoding.OperandWidth == 64 && bit_width != 64)
             return toolkit::make_error("64-bit operands require 64-bit mode");
+        if (encoding.RexW && encoding.OperandWidth != 0 && encoding.OperandWidth != 64)
+            return toolkit::make_error("REX.W conflicts with the selected operand width");
 
         uint8_t segment_prefix{};
         uint8_t address_width{};
@@ -384,7 +389,7 @@ namespace scc::platform::x86
                         ? address_width
                         : rm_operand.Memory.AddressWidth;
                     auto memory_result = encode_memory(
-                        bytes, reg, rm_operand.Memory, memory_address_width, memory_rex_b, memory_rex_x);
+                        bytes, reg, rm_operand.Memory, memory_address_width, memory_rex_b, memory_rex_x, fixups);
                     if (!memory_result) return memory_result;
                     if (memory_rex_b != (rm_operand.Memory.HasBaseRegister && rm_operand.Memory.BaseRegister >= 8) ||
                         memory_rex_x != (rm_operand.Memory.HasIndexRegister && rm_operand.Memory.IndexRegister >= 8))
