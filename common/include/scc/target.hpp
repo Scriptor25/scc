@@ -233,13 +233,18 @@ namespace scc::platform
         bool Relative{};
     };
 
-    struct InstructionEncoding
+    struct EncodingVariant
     {
         std::vector<uint8_t> Prefixes;
         std::vector<EncodingOperation> Operations;
         bool RexW{};
         bool OperandSizeOverride{};
         uint8_t OperandWidth{};
+    };
+
+    struct InstructionEncoding : EncodingVariant
+    {
+        std::vector<EncodingVariant> Variants;
     };
 
     struct InstructionForm

@@ -190,6 +190,36 @@ namespace scc::platform::x86
         const uint8_t bit_width,
         const uint64_t address)
     {
+        if (!encoding.Variants.empty())
+        {
+            std::vector<uint8_t> shortest;
+            bool found{};
+
+            for (const auto &variant : encoding.Variants)
+            {
+                InstructionEncoding candidate;
+                candidate.Prefixes = variant.Prefixes;
+                candidate.Operations = variant.Operations;
+                candidate.RexW = variant.RexW;
+                candidate.OperandSizeOverride = variant.OperandSizeOverride;
+                candidate.OperandWidth = variant.OperandWidth;
+
+                auto result = EncodeInstruction(candidate, operands, bit_width, address);
+                if (!result)
+                    continue;
+
+                if (!found || result.value().size() < shortest.size())
+                {
+                    shortest = std::move(result.value());
+                    found = true;
+                }
+            }
+
+            if (!found)
+                return toolkit::make_error("no x86 encoding variant can represent the supplied operands");
+            return shortest;
+        }
+
         if (bit_width != 16 && bit_width != 32 && bit_width != 64)
             return toolkit::make_error("unsupported x86 execution mode {}", bit_width);
 
