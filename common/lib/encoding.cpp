@@ -56,7 +56,8 @@ namespace scc::platform
                 return operand.MemoryDisplacement;
             case EncodingValueSource::Relative:
             {
-                if (instructionOffset > UINT64_MAX - instructionAddress)
+                if (instructionOffset > UINT64_MAX - instructionAddress ||
+                    field.PCRelativeBaseOffset > UINT64_MAX - instructionAddress - instructionOffset)
                     return toolkit::make_error("PC-relative base address overflows the address space");
 
                 const auto pc = instructionAddress + instructionOffset + field.PCRelativeBaseOffset;
@@ -77,9 +78,8 @@ namespace scc::platform
                     return delta == uint64_t{ INT64_MAX } + 1 ? INT64_MIN : -static_cast<int64_t>(delta);
                 }
 
-                if (pc > static_cast<uint64_t>(INT64_MAX))
-                    return toolkit::make_error("PC-relative base address exceeds signed 64-bit range");
-                if (operand.Immediate < INT64_MIN + static_cast<int64_t>(pc))
+                if (pc > static_cast<uint64_t>(INT64_MAX) ||
+                    operand.Immediate < INT64_MIN + static_cast<int64_t>(pc))
                     return toolkit::make_error("PC-relative displacement exceeds signed 64-bit range");
                 return operand.Immediate - static_cast<int64_t>(pc);
             }
