@@ -37,7 +37,7 @@ namespace scc::platform::x86
         uint8_t RegisterWidth{};
         bool HighByteRegister{};
         MemoryOperand Memory;
-        int64_t Immediate{};
+        uint64_t Immediate{};
         uint64_t RelativeTarget{};
     };
 

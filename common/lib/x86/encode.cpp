@@ -102,6 +102,8 @@ namespace scc::platform::x86
         {
             if (memory.Scale != 1 && memory.Scale != 2 && memory.Scale != 4 && memory.Scale != 8)
                 return toolkit::make_error("invalid x86 memory scale {}", memory.Scale);
+            if (!memory.HasIndexRegister && memory.Scale != 1)
+                return toolkit::make_error("x86 memory scale requires an index register");
 
             if (memory.RIPRelative)
             {
@@ -122,10 +124,10 @@ namespace scc::platform::x86
                 {
                     const auto base = memory.BaseRegister;
                     const auto index = memory.IndexRegister;
-                    if (base == 3 && index == 6) rm = 0;
-                    else if (base == 3 && index == 7) rm = 1;
-                    else if (base == 5 && index == 6) rm = 2;
-                    else if (base == 5 && index == 7) rm = 3;
+                    if ((base == 3 && index == 6) || (base == 6 && index == 3)) rm = 0;
+                    else if ((base == 3 && index == 7) || (base == 7 && index == 3)) rm = 1;
+                    else if ((base == 5 && index == 6) || (base == 6 && index == 5)) rm = 2;
+                    else if ((base == 5 && index == 7) || (base == 7 && index == 5)) rm = 3;
                     else return toolkit::make_error("invalid 16-bit base/index register combination");
                 }
                 else if (memory.HasBaseRegister || memory.HasIndexRegister)
@@ -225,6 +227,7 @@ namespace scc::platform::x86
             variants.insert(variants.end(), encoding.Variants.begin(), encoding.Variants.end());
 
             std::vector<uint8_t> shortest;
+            std::string last_error;
             bool found{};
             for (const auto &variant : variants)
             {
@@ -237,7 +240,10 @@ namespace scc::platform::x86
 
                 auto result = EncodeInstruction(candidate, operands, bit_width, address);
                 if (!result)
+                {
+                    last_error = result.error();
                     continue;
+                }
                 if (!found || result.value().size() < shortest.size())
                 {
                     shortest = std::move(result.value());
@@ -246,7 +252,8 @@ namespace scc::platform::x86
             }
 
             if (!found)
-                return toolkit::make_error("no x86 encoding variant can represent the supplied operands");
+                return toolkit::make_error(
+                    "no x86 encoding variant can represent the supplied operands: {}", last_error);
             return shortest;
         }
 
@@ -441,14 +448,13 @@ namespace scc::platform::x86
                 }
                 else if (operation.ImmediateSigned)
                 {
-                    auto append_result = append_signed(bytes, operand.Immediate, operation.ImmediateSize);
+                    auto append_result = append_signed(
+                        bytes, static_cast<int64_t>(operand.Immediate), operation.ImmediateSize);
                     if (!append_result) return std::move(append_result);
                 }
                 else
                 {
-                    if (operand.Immediate < 0)
-                        return toolkit::make_error("negative immediate {} cannot be encoded as unsigned", operand.Immediate);
-                    auto append_result = append_unsigned(bytes, static_cast<uint64_t>(operand.Immediate), operation.ImmediateSize);
+                    auto append_result = append_unsigned(bytes, operand.Immediate, operation.ImmediateSize);
                     if (!append_result) return std::move(append_result);
                 }
                 break;
