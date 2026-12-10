@@ -266,9 +266,9 @@ namespace scc::platform::x86
             if (operation.Kind == EncodingOperationKind::OPCODE_PLUS_REGISTER)
             {
                 auto code = get_register_code(operands, operation.OperandIndex);
-                if (!code) return code;
+                if (!code) return std::move(code);
                 auto validation = validate_register(operands[operation.OperandIndex], bit_width);
-                if (!validation) return validation;
+                if (!validation) return std::move(validation);
                 rex_b |= code.value() >= 8;
                 requires_rex |= register_requires_rex(operands[operation.OperandIndex]);
             }
@@ -277,9 +277,9 @@ namespace scc::platform::x86
                 if (!operation.RegFieldIsOpcodeExtension)
                 {
                     auto code = get_register_code(operands, operation.RegOperandIndex);
-                    if (!code) return code;
+                    if (!code) return std::move(code);
                     auto validation = validate_register(operands[operation.RegOperandIndex], bit_width);
-                    if (!validation) return validation;
+                    if (!validation) return std::move(validation);
                     rex_r |= code.value() >= 8;
                     requires_rex |= register_requires_rex(operands[operation.RegOperandIndex]);
                     has_high_byte_register |= operands[operation.RegOperandIndex].HighByteRegister;
@@ -290,7 +290,7 @@ namespace scc::platform::x86
                 if (rm_operand.Kind == OperandKind::REGISTER)
                 {
                     auto validation = validate_register(rm_operand, bit_width);
-                    if (!validation) return validation;
+                    if (!validation) return std::move(validation);
                     rex_b |= rm_operand.Register >= 8;
                     requires_rex |= register_requires_rex(rm_operand);
                     has_high_byte_register |= rm_operand.HighByteRegister;
@@ -384,7 +384,7 @@ namespace scc::platform::x86
             case EncodingOperationKind::OPCODE_PLUS_REGISTER:
             {
                 auto code = get_register_code(operands, operation.OperandIndex);
-                if (!code) return code;
+                if (!code) return std::move(code);
                 bytes.push_back(static_cast<uint8_t>(operation.Value + (code.value() & 7)));
                 break;
             }
@@ -400,7 +400,7 @@ namespace scc::platform::x86
                 else
                 {
                     auto code = get_register_code(operands, operation.RegOperandIndex);
-                    if (!code) return code;
+                    if (!code) return std::move(code);
                     reg = code.value();
                 }
                 const auto &rm_operand = operands[operation.RmOperandIndex];
@@ -416,7 +416,7 @@ namespace scc::platform::x86
                     auto memory_result = encode_memory(
                         bytes, reg, rm_operand.Memory, memory_address_width, bit_width,
                         memory_rex_b, memory_rex_x, fixups);
-                    if (!memory_result) return memory_result;
+                    if (!memory_result) return std::move(memory_result);
                     if (memory_rex_b != (rm_operand.Memory.HasBaseRegister && rm_operand.Memory.BaseRegister >= 8) ||
                         memory_rex_x != (rm_operand.Memory.HasIndexRegister && rm_operand.Memory.IndexRegister >= 8))
                         return toolkit::make_error("inconsistent REX address bits");
@@ -442,14 +442,14 @@ namespace scc::platform::x86
                 else if (operation.ImmediateSigned)
                 {
                     auto append_result = append_signed(bytes, operand.Immediate, operation.ImmediateSize);
-                    if (!append_result) return append_result;
+                    if (!append_result) return std::move(append_result);
                 }
                 else
                 {
                     if (operand.Immediate < 0)
                         return toolkit::make_error("negative immediate {} cannot be encoded as unsigned", operand.Immediate);
                     auto append_result = append_unsigned(bytes, static_cast<uint64_t>(operand.Immediate), operation.ImmediateSize);
-                    if (!append_result) return append_result;
+                    if (!append_result) return std::move(append_result);
                 }
                 break;
             }
