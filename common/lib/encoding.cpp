@@ -334,6 +334,7 @@ namespace
     using namespace scc;
     using namespace scc::encode;
 
+    // addi = [ +32 = 0x13 | (%0:code << 7) | (0 << 12) | (%1:code << 15) | (%2 << 20) ]
     Encoding riscv_addi = Emit(
         32,
         BitwiseOr(
@@ -363,6 +364,7 @@ namespace
         )
     );
 
+    // beq = [ +32 = 0x63 | ((%0:code & 31) << 15) | ((%1:code & 31) << 20) | (%2[12] << 31) | (%2[5:10] << 25) | (%2[1:4] << 8) | (%2[11] << 7) ]
     Encoding riscv_beq = Emit(
         32,
         BitwiseOr(
@@ -404,6 +406,7 @@ namespace
         )
     );
 
+    // @rex = 0x48 | (%0:code[3] << 2) | (%1:base[3] << 0)
     auto x86_rex = BitwiseOr(
         0x48,
         BitwiseOr(
@@ -423,6 +426,7 @@ namespace
         )
     );
 
+    // @modrm = 0x80 | ((%0:code & 0x7) << 3) | ((%1:base & 0x7) << 0)
     auto x86_modrm = BitwiseOr(
         0x80,
         BitwiseOr(
@@ -440,6 +444,7 @@ namespace
         )
     );
 
+    // @sib_required = (%1:base & 0x7) == 4
     auto x86_sib_required = Equal(
         BitwiseAnd(
             BaseRegister(1),
@@ -448,6 +453,18 @@ namespace
         4
     );
 
+    // mov = [
+    //   +8 = @rex;
+    //   +8 = 0x8B;
+    //   {
+    //     @sib_required : [
+    //       +8 = 0x84 | ((%0:code & 0x7) << 3);
+    //       +8 = 0x20 | ((%1:base & 0x7) << 0);
+    //     ];
+    //     always : [ +8 = @modrm ];
+    //   };
+    //   +32 = %1:disp;
+    // ];
     Encoding x86_mov_r_m = Sequence({
         Emit(8, x86_rex),
         Emit(8, Constant(0x8B)),
