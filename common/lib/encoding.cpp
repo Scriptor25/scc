@@ -212,6 +212,36 @@ scc::ValueExpression scc::encode::Select(ConditionExpression condition, ValueExp
     };
 }
 
+scc::ValueExpression scc::encode::Select(ConditionExpression condition, ValueExpression then_value, std::uint64_t else_value)
+{
+    return
+    {
+        .Kind = ExpressionKind::Select,
+        .Values = { std::move(then_value), Constant(else_value) },
+        .Conditions = { std::move(condition) },
+    };
+}
+
+scc::ValueExpression scc::encode::Select(ConditionExpression condition, std::uint64_t then_value, ValueExpression else_value)
+{
+    return
+    {
+        .Kind = ExpressionKind::Select,
+        .Values = { Constant(then_value), std::move(else_value) },
+        .Conditions = { std::move(condition) },
+    };
+}
+
+scc::ValueExpression scc::encode::Select(ConditionExpression condition, std::uint64_t then_value, std::uint64_t else_value)
+{
+    return
+    {
+        .Kind = ExpressionKind::Select,
+        .Values = { Constant(then_value), Constant(else_value) },
+        .Conditions = { std::move(condition) },
+    };
+}
+
 scc::ValueExpression scc::encode::RegisterNumber(std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::RegisterNumber);
@@ -235,6 +265,16 @@ scc::ValueExpression scc::encode::Scale(std::uint32_t operand_index)
 scc::ValueExpression scc::encode::Displacement(std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::Displacement);
+}
+
+scc::ConditionExpression scc::encode::HasBaseRegister(std::uint32_t operand_index)
+{
+    return Equal(Property(operand_index, OperandProperty::HasBaseRegister), 1);
+}
+
+scc::ConditionExpression scc::encode::HasIndexRegister(std::uint32_t operand_index)
+{
+    return Equal(Property(operand_index, OperandProperty::HasIndexRegister), 1);
 }
 
 scc::ConditionExpression scc::encode::Always()
@@ -272,6 +312,53 @@ scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, std::uint64_t r
     };
 }
 
+scc::ConditionExpression scc::encode::And(ConditionExpression lhs, ConditionExpression rhs)
+{
+    return
+    {
+        .Kind = ConditionKind::And,
+        .Conditions = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, ConditionExpression rhs)
+{
+    return
+    {
+        .Kind = ConditionKind::Or,
+        .Conditions = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::Not(ConditionExpression condition)
+{
+    return
+    {
+        .Kind = ConditionKind::Not,
+        .Conditions = { std::move(condition) },
+    };
+}
+
+scc::ConditionExpression scc::encode::FitsUnsigned(ValueExpression value, std::uint32_t bit_width)
+{
+    return
+    {
+        .Kind = ConditionKind::FitsUnsigned,
+        .BitWidth = bit_width,
+        .Values = { std::move(value) },
+    };
+}
+
+scc::ConditionExpression scc::encode::FitsSigned(ValueExpression value, std::uint32_t bit_width)
+{
+    return
+    {
+        .Kind = ConditionKind::FitsSigned,
+        .BitWidth = bit_width,
+        .Values = { std::move(value) },
+    };
+}
+
 scc::EncodingNode scc::encode::Sequence(std::vector<EncodingNode> nodes)
 {
     return
@@ -302,6 +389,19 @@ scc::EncodingNode scc::encode::Emit(std::uint32_t bit_width, ValueExpression val
         {
             .BitWidth = bit_width,
             .Value = std::move(value),
+            .Mappings = std::move(mappings),
+        },
+    };
+}
+
+scc::EncodingNode scc::encode::Emit(std::uint32_t bit_width, std::uint64_t value, std::vector<BitMapping> mappings)
+{
+    return
+    {
+        .Data = EncodingEmit
+        {
+            .BitWidth = bit_width,
+            .Value = Constant(value),
             .Mappings = std::move(mappings),
         },
     };

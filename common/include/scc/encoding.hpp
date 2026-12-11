@@ -154,7 +154,7 @@ namespace scc
         ValueExpression BitwiseAnd(ValueExpression lhs, ValueExpression rhs);
         ValueExpression BitwiseOr(ValueExpression lhs, ValueExpression rhs);
         ValueExpression BitwiseXOr(ValueExpression lhs, ValueExpression rhs);
-        
+
         ValueExpression BitwiseAnd(ValueExpression lhs, std::uint64_t rhs);
         ValueExpression BitwiseOr(ValueExpression lhs, std::uint64_t rhs);
         ValueExpression BitwiseXOr(ValueExpression lhs, std::uint64_t rhs);
@@ -173,22 +173,144 @@ namespace scc
         ValueExpression ShiftRight(std::uint64_t lhs, ValueExpression rhs);
 
         ValueExpression BitExtract(ValueExpression value, std::uint32_t bit_offset, std::uint32_t bit_width);
+
         ValueExpression Select(ConditionExpression condition, ValueExpression then_value, ValueExpression else_value);
+        ValueExpression Select(ConditionExpression condition, ValueExpression then_value, std::uint64_t else_value);
+        ValueExpression Select(ConditionExpression condition, std::uint64_t then_value, ValueExpression else_value);
+        ValueExpression Select(ConditionExpression condition, std::uint64_t then_value, std::uint64_t else_value);
 
         ValueExpression RegisterNumber(std::uint32_t operand_index);
+
         ValueExpression BaseRegister(std::uint32_t operand_index);
         ValueExpression IndexRegister(std::uint32_t operand_index);
+
         ValueExpression Scale(std::uint32_t operand_index);
         ValueExpression Displacement(std::uint32_t operand_index);
+
+        ConditionExpression HasBaseRegister(std::uint32_t operand_index);
+        ConditionExpression HasIndexRegister(std::uint32_t operand_index);
 
         ConditionExpression Always();
 
         ConditionExpression Equal(ValueExpression lhs, ValueExpression rhs);
         ConditionExpression Equal(std::uint64_t lhs, ValueExpression rhs);
         ConditionExpression Equal(ValueExpression lhs, std::uint64_t rhs);
+        
+        ConditionExpression And(ConditionExpression lhs, ConditionExpression rhs);
+        ConditionExpression Or(ConditionExpression lhs, ConditionExpression rhs);
+        ConditionExpression Not(ConditionExpression condition);
+
+        ConditionExpression FitsUnsigned(ValueExpression value, std::uint32_t bit_width);
+        ConditionExpression FitsSigned(ValueExpression value, std::uint32_t bit_width);
 
         EncodingNode Sequence(std::vector<EncodingNode> nodes);
         EncodingNode Choice(std::vector<EncodingChoice::Alternative> alternatives);
         EncodingNode Emit(std::uint32_t bit_width, ValueExpression value, std::vector<BitMapping> mappings = {});
+        EncodingNode Emit(std::uint32_t bit_width, std::uint64_t value, std::vector<BitMapping> mappings = {});
+        
+        inline ValueExpression operator&(ValueExpression lhs, ValueExpression rhs)
+        {
+            return BitwiseAnd(lhs, rhs);
+        }
+        
+        inline ValueExpression operator&(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return BitwiseAnd(lhs, rhs);
+        }
+        
+        inline ValueExpression operator&(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return BitwiseAnd(lhs, rhs);
+        }
+        
+        inline ValueExpression operator|(ValueExpression lhs, ValueExpression rhs)
+        {
+            return BitwiseOr(lhs, rhs);
+        }
+
+        inline ValueExpression operator|(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return BitwiseOr(lhs, rhs);
+        }
+
+        inline ValueExpression operator|(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return BitwiseOr(lhs, rhs);
+        }
+
+        inline ValueExpression operator^(ValueExpression lhs, ValueExpression rhs)
+        {
+            return BitwiseXOr(lhs, rhs);
+        }
+
+        inline ValueExpression operator^(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return BitwiseXOr(lhs, rhs);
+        }
+
+        inline ValueExpression operator^(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return BitwiseXOr(lhs, rhs);
+        }
+
+        inline ValueExpression operator<<(ValueExpression lhs, ValueExpression rhs)
+        {
+            return ShiftLeft(lhs, rhs);
+        }
+
+        inline ValueExpression operator<<(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return ShiftLeft(lhs, rhs);
+        }
+
+        inline ValueExpression operator<<(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return ShiftLeft(lhs, rhs);
+        }
+
+        inline ValueExpression operator>>(ValueExpression lhs, ValueExpression rhs)
+        {
+            return ShiftRight(lhs, rhs);
+        }
+
+        inline ValueExpression operator>>(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return ShiftRight(lhs, rhs);
+        }
+
+        inline ValueExpression operator>>(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return ShiftRight(lhs, rhs);
+        }
+
+        inline ConditionExpression operator==(ValueExpression lhs, ValueExpression rhs)
+        {
+            return Equal(lhs, rhs);
+        }
+
+        inline ConditionExpression operator==(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return Equal(lhs, rhs);
+        }
+
+        inline ConditionExpression operator==(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return Equal(lhs, rhs);
+        }
+
+        inline ConditionExpression operator&&(ConditionExpression lhs, ConditionExpression rhs)
+        {
+            return And(lhs, rhs);
+        }
+
+        inline ConditionExpression operator||(ConditionExpression lhs, ConditionExpression rhs)
+        {
+            return Or(lhs, rhs);
+        }
+
+        inline ConditionExpression operator!(ConditionExpression condition)
+        {
+            return Not(condition);
+        }
     }
 }

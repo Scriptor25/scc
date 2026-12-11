@@ -1,5 +1,7 @@
 #pragma once
 
+#include <toolkit/templates.hxx>
+
 namespace scc
 {
     template<typename T>

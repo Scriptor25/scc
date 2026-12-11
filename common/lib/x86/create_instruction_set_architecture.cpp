@@ -1,8 +1,9 @@
-#include <scc/platform/x86.hpp>
-
+#include <scc/encoding.hpp>
 #include <scc/merge.hpp>
 #include <scc/mnemonic.hpp>
+#include <scc/platform/x86.hpp>
 #include <scc/register.hpp>
+#include <scc/target.hpp>
 
 toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::CreateInstructionSetArchitecture(
     const Options &options)
@@ -471,6 +472,286 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Mnemonic::X86_UDB, { .Names = { "udb" } } },
             }
         );
+    }
+
+    const auto gp_register = [](std::uint8_t bit_width)
+    {
+        return OperandConstraint
+        {
+            .Kind = OperandKind::Register,
+            .Class = RegisterClass::GeneralPurpose,
+            .BitWidth = bit_width,
+        };
+    };
+    const auto memory = [](std::uint8_t bit_width)
+    {
+        return OperandConstraint
+        {
+            .Kind = OperandKind::Memory,
+            .BitWidth = bit_width,
+        };
+    };
+    const auto immediate = [](std::uint8_t bit_width)
+    {
+        return OperandConstraint
+        {
+            .Kind = OperandKind::Immediate,
+            .BitWidth = bit_width,
+        };
+    };
+
+    for (const auto width : { 8, 16, 32, 64 })
+    {
+        using namespace scc::encode;
+
+        if (width > options.BitWidth)
+            continue;
+        
+        const auto reg = gp_register(width);
+        const auto mem = memory(width);
+        const auto imm = immediate(width);
+
+        const auto has_base_0 = HasBaseRegister(0);
+        const auto has_index_0 = HasIndexRegister(0);
+
+        const auto base_0 = BaseRegister(0);
+        const auto index_0 = IndexRegister(0);
+        const auto scale_0 = Scale(0);
+        const auto displacement_0 = Displacement(0);
+
+        const auto base_low_0 = base_0 & 0b111;
+        const auto index_low_0 = index_0 & 0b111;
+
+        const auto displacement_zero_0 = displacement_0 == 0;
+
+        const auto displacement_fits_i8_0 = FitsSigned(displacement_0, 8);
+
+        const auto base_requires_sib_0 = has_base_0 && base_low_0 == 0b100;
+        const auto base_requires_disp32_0 = has_base_0 && base_low_0 == 0b101;
+
+        const auto no_base_0 = !has_base_0;
+        const auto no_index_0 = !has_index_0;
+
+        const auto no_base_no_index_0 = no_base_0 && no_index_0;
+
+        const auto requires_sib_0 = has_index_0 || base_requires_sib_0;
+
+        const auto mod_0 = Select(
+            no_base_0,
+            0b00,
+            Select(
+                displacement_zero_0 && !base_requires_disp32_0,
+                0b00,
+                Select(
+                    displacement_fits_i8_0,
+                    0b01,
+                    0b10
+                )
+            )
+        );
+
+        const auto rm_0 = Select(
+            no_base_no_index_0,
+            0b101,
+            Select(
+                requires_sib_0,
+                0b100,
+                base_low_0
+            )
+        );
+
+        const auto modrm_0 = (mod_0 << 6) | ((RegisterNumber(1) & 0b111) << 3) | rm_0;
+
+        const auto scale_code_0 = Select(
+            scale_0 == 1,
+            0b00,
+            Select(
+                scale_0 == 2,
+                0b01,
+                Select(
+                    scale_0 == 4,
+                    0b10,
+                    0b11
+                )
+            )
+        );
+
+        const auto sib_0 = (scale_code_0 << 6) | ((Select(has_index_0, index_low_0, 0b100) << 3) | Select(has_base_0, base_low_0, 0b101));
+
+        const auto has_base_1 = HasBaseRegister(1);
+        const auto has_index_1 = HasIndexRegister(1);
+
+        const auto base_1 = BaseRegister(1);
+        const auto index_1 = IndexRegister(1);
+        const auto scale_1 = Scale(1);
+        const auto displacement_1 = Displacement(1);
+
+        const auto base_low_1 = base_1 & 0b111;
+        const auto index_low_1 = index_1 & 0b111;
+
+        const auto displacement_zero_1 = displacement_1 == 0;
+        const auto displacement_fits_i8_1 = FitsSigned(displacement_1, 8);
+
+        const auto base_requires_sib_1 = has_base_1 && base_low_1 == 0b100;
+        const auto base_requires_disp32_1 = has_base_1 && base_low_1 == 0b101;
+
+        const auto no_base_1 = !has_base_1;
+        const auto no_index_1 = !has_index_1;
+
+        const auto no_base_no_index_1 = no_base_1 && no_index_1;
+        
+        const auto requires_sib_1 = has_index_1 || base_requires_sib_1;
+
+        const auto mod_1 = Select(
+            no_base_1,
+            0b00,
+            Select(
+                displacement_zero_1 && !base_requires_disp32_1,
+                0b00,
+                Select(
+                    displacement_fits_i8_1,
+                    0b01,
+                    0b10
+                )
+            )
+        );
+
+        const auto rm_1 = Select(
+            no_base_no_index_1,
+            0b101,
+            Select(
+                requires_sib_1,
+                0b100,
+                base_low_1
+            )
+        );
+
+        const auto modrm_1 = (mod_1 << 6) | ((RegisterNumber(0) & 0b111) << 3) | rm_1;
+
+        const auto scale_code_1 = Select(
+            scale_1 == 1,
+            0b00,
+            Select(
+                scale_1 == 2,
+                0b01,
+                Select(
+                    scale_1 == 4,
+                    0b10,
+                    0b11
+                )
+            )
+        );
+
+        const auto sib_1 = (scale_code_1 << 6) | (Select(has_index_1, index_low_1, 0b100) << 3) | Select(has_base_1, base_low_1, 0b101);
+
+        const auto memory_tail_0 = Sequence({
+            Choice({
+                {
+                    .Condition = requires_sib_0,
+                    .Nodes = { Emit(8, sib_0) },
+                },
+            }),
+
+            Choice({
+                {
+                    .Condition = no_base_0,
+                    .Nodes = { Emit(32, displacement_0) },
+                },
+                {
+                    .Condition = has_base_0 && displacement_zero_0 && !base_requires_disp32_0,
+                    .Nodes = {},
+                },
+                {
+                    .Condition = displacement_fits_i8_0,
+                    .Nodes = { Emit(8, displacement_0) },
+                },
+                {
+                    .Condition = Always(),
+                    .Nodes = { Emit(32, displacement_0) },
+                },
+            }),
+        });
+
+        const auto memory_tail_1 = Sequence({
+            Choice({
+                {
+                    .Condition = requires_sib_1,
+                    .Nodes = { Emit(8, sib_1) },
+                },
+            }),
+
+            Choice({
+                {
+                    .Condition = no_base_1,
+                    .Nodes = { Emit(32, displacement_1) },
+                },
+                {
+                    .Condition = has_base_1 && displacement_zero_1 && !base_requires_disp32_1,
+                    .Nodes = {},
+                },
+                {
+                    .Condition = displacement_fits_i8_1,
+                    .Nodes = { Emit(8, displacement_1) },
+                },
+                {
+                    .Condition = Always(),
+                    .Nodes = { Emit(32, displacement_1) },
+                },
+            }),
+        });
+
+        const auto operand_prefix = width == 16 && options.BitWidth != 16
+            ? std::vector<EncodingNode>{ Emit(8, 0x66) }
+            : std::vector<EncodingNode>{};
+        
+        // reg -> reg
+        {
+            auto encoding = operand_prefix;
+
+            encoding.push_back(Emit(8, width == 8 ? 0x88 : 0x89));
+            encoding.push_back(Emit(8, 0xC0 | (((RegisterNumber(1) & 0b111) << 3) | (RegisterNumber(0) & 0b111))));
+
+            forms.push_back(
+                {
+                    .Name = Mnemonic::X86_MOV,
+                    .Operands = { reg, reg },
+                    .Encoding = Sequence(std::move(encoding)),
+                }
+            );
+        }
+
+        // reg -> mem
+        {
+            auto encoding = operand_prefix;
+            encoding.push_back(Emit(8, width == 8 ? 0x8A : 0x8B));
+            encoding.push_back(Emit(8, modrm_0));
+            encoding.push_back(memory_tail_0);
+
+            forms.push_back(
+                {
+                    .Name = Mnemonic::X86_MOV,
+                    .Operands = { reg, mem },
+                    .Encoding = Sequence(std::move(encoding)),
+                }
+            );
+        }
+
+        // mem -> reg
+        {
+            auto encoding = operand_prefix;
+
+            encoding.push_back(Emit(8, width == 8 ? 0x88 : 0x89));
+            encoding.push_back(Emit(8, modrm_1));
+            encoding.push_back(memory_tail_1);
+
+            forms.push_back(
+                {
+                    .Name = Mnemonic::X86_MOV,
+                    .Operands = { reg, mem },
+                    .Encoding = Sequence(std::move(encoding)),
+                }
+            );
+        }
     }
 
     return InstructionSetArchitecture
