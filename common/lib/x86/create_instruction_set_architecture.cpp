@@ -747,7 +747,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             forms.push_back(
                 {
                     .Name = Mnemonic::X86_MOV,
-                    .Operands = { reg, mem },
+                    .Operands = { mem, reg },
                     .Encoding = Sequence(std::move(encoding)),
                 }
             );
