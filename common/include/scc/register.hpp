@@ -4,6 +4,8 @@ namespace scc
 {
     enum class Register
     {
+        UNDEF,
+
         // region X86
 
         X86_CS,

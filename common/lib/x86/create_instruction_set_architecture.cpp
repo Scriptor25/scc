@@ -51,7 +51,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { 0b110, { .Code = 0b110, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // DI
                 { 0b111, { .Code = 0b111, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
-            });
+            }
+        );
 
         merge(
             register_views,
@@ -91,798 +92,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
 
                 { Register::X86_DIL, { .Code = 0b111, .Names = { "dil" }, .BitWidth = 8 } },
                 { Register::X86_DI, { .Code = 0b111, .Names = { "di" }, .BitWidth = 16 } },
-            });
-
-        constexpr OperandConstraint REG
-        {
-            .Kind        = OperandKind::Register,
-            .Class       = RegisterClass::GeneralPurpose,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 16,
-        };
-
-        constexpr OperandConstraint REG_AL
-        {
-            .Kind  = OperandKind::Register,
-            .Class = RegisterClass::GeneralPurpose,
-            .Name  = Register::X86_AL,
-        };
-
-        constexpr OperandConstraint REG_AX
-        {
-            .Kind  = OperandKind::Register,
-            .Class = RegisterClass::GeneralPurpose,
-            .Name  = Register::X86_AX,
-        };
-
-        constexpr OperandConstraint REG_CL
-        {
-            .Kind  = OperandKind::Register,
-            .Class = RegisterClass::GeneralPurpose,
-            .Name  = Register::X86_CL,
-        };
-
-        constexpr OperandConstraint REG_DX
-        {
-            .Kind  = OperandKind::Register,
-            .Class = RegisterClass::GeneralPurpose,
-            .Name  = Register::X86_DX,
-        };
-
-        // segment register
-        constexpr OperandConstraint SREG
-        {
-            .Kind        = OperandKind::Register,
-            .Class       = RegisterClass::Special,
-            .MinBitWidth = 16,
-            .MaxBitWidth = 16,
-        };
-
-        constexpr OperandConstraint MEM
-        {
-            .Kind        = OperandKind::Memory,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 16,
-        };
-
-        constexpr OperandConstraint IMM
-        {
-            .Kind        = OperandKind::Immediate,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 16,
-        };
-
-        constexpr OperandConstraint IMM8
-        {
-            .Kind        = OperandKind::Immediate,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 8,
-        };
-
-        constexpr OperandConstraint REL
-        {
-            .Kind        = OperandKind::Relative,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 16,
-        };
-
-        constexpr OperandConstraint REL8
-        {
-            .Kind        = OperandKind::Relative,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 8,
-        };
-
-        constexpr OperandConstraint SEL
-        {
-            .Kind        = OperandKind::Selector,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 16,
-        };
-
-        constexpr OperandConstraint SEL8
-        {
-            .Kind        = OperandKind::Selector,
-            .MinBitWidth = 8,
-            .MaxBitWidth = 8,
-        };
-
-        constexpr OperandConstraint SEL16
-        {
-            .Kind        = OperandKind::Selector,
-            .MinBitWidth = 16,
-            .MaxBitWidth = 16,
-        };
-
-        merge(
-            forms,
-            {
-                // AAA
-                {
-                    .Name = Mnemonic::X86_AAA,
-                },
-
-                // AAD
-                {
-                    .Name = Mnemonic::X86_AAD,
-                },
-
-                // AAM
-                {
-                    .Name = Mnemonic::X86_AAM,
-                },
-
-                // AAS
-                {
-                    .Name = Mnemonic::X86_AAS,
-                },
-
-                // ADC
-                {
-                    .Name     = Mnemonic::X86_ADC,
-                    .Operands = { REG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADC,
-                    .Operands = { REG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADC,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADC,
-                    .Operands = { MEM, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADC,
-                    .Operands = { MEM, IMM },
-                },
-
-                // ADD
-                {
-                    .Name     = Mnemonic::X86_ADD,
-                    .Operands = { REG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADD,
-                    .Operands = { REG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADD,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADD,
-                    .Operands = { MEM, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_ADD,
-                    .Operands = { MEM, IMM },
-                },
-
-                // AND
-                {
-                    .Name     = Mnemonic::X86_AND,
-                    .Operands = { REG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_AND,
-                    .Operands = { REG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_AND,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_AND,
-                    .Operands = { MEM, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_AND,
-                    .Operands = { MEM, IMM },
-                },
-
-                // CALL
-                {
-                    .Name     = Mnemonic::X86_CALL,
-                    .Operands = { REL },
-                },
-                {
-                    .Name     = Mnemonic::X86_CALL,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_CALL,
-                    .Operands = { MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_CALL,
-                    .Operands = { SEL },
-                },
-
-                // CBW
-                {
-                    .Name = Mnemonic::X86_CBW,
-                },
-
-                // CLC
-                {
-                    .Name = Mnemonic::X86_CLC,
-                },
-
-                // CLD
-                {
-                    .Name = Mnemonic::X86_CLD,
-                },
-
-                // CLI
-                {
-                    .Name = Mnemonic::X86_CLI,
-                },
-
-                // CMC
-                {
-                    .Name = Mnemonic::X86_CMC,
-                },
-
-                // CMP
-                {
-                    .Name     = Mnemonic::X86_CMP,
-                    .Operands = { REG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_CMP,
-                    .Operands = { REG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_CMP,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_CMP,
-                    .Operands = { MEM, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_CMP,
-                    .Operands = { MEM, IMM },
-                },
-
-                // CMPSB
-                {
-                    .Name = Mnemonic::X86_CMPSB,
-                },
-
-                // CMPSW
-                {
-                    .Name = Mnemonic::X86_CMPSW,
-                },
-
-                // CWD
-                {
-                    .Name = Mnemonic::X86_CWD,
-                },
-
-                // DAA
-                {
-                    .Name = Mnemonic::X86_DAA,
-                },
-
-                // DAS
-                {
-                    .Name = Mnemonic::X86_DAS,
-                },
-
-                // DEC
-                {
-                    .Name     = Mnemonic::X86_DEC,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_DEC,
-                    .Operands = { MEM },
-                },
-
-                // DIV
-                {
-                    .Name     = Mnemonic::X86_DIV,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_DIV,
-                    .Operands = { MEM },
-                },
-
-                // ESC
-                {
-                    .Name = Mnemonic::X86_ESC,
-                },
-
-                // HLT
-                {
-                    .Name = Mnemonic::X86_HLT,
-                },
-
-                // IDIV
-                {
-                    .Name     = Mnemonic::X86_IDIV,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_IDIV,
-                    .Operands = { MEM },
-                },
-
-                // IMUL
-                {
-                    .Name     = Mnemonic::X86_IMUL,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_IMUL,
-                    .Operands = { MEM },
-                },
-
-                // IN
-                {
-                    .Name     = Mnemonic::X86_IN,
-                    .Operands = { REG_AL, IMM8 },
-                },
-                {
-                    .Name     = Mnemonic::X86_IN,
-                    .Operands = { REG_AX, IMM8 },
-                },
-                {
-                    .Name     = Mnemonic::X86_IN,
-                    .Operands = { REG_AL, REG_DX },
-                },
-                {
-                    .Name     = Mnemonic::X86_IN,
-                    .Operands = { REG_AX, REG_DX },
-                },
-
-                // INC
-                {
-                    .Name     = Mnemonic::X86_INC,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_INC,
-                    .Operands = { MEM },
-                },
-
-                // INT
-                {
-                    .Name     = Mnemonic::X86_INT,
-                    .Operands = { IMM8 },
-                },
-
-                // INTO
-                {
-                    .Name = Mnemonic::X86_INTO,
-                },
-
-                // IRET
-                {
-                    .Name = Mnemonic::X86_IRET,
-                },
-
-                // JO
-                {
-                    .Name     = Mnemonic::X86_JO,
-                    .Operands = { REL },
-                },
-
-                // JNO
-                {
-                    .Name     = Mnemonic::X86_JNO,
-                    .Operands = { REL },
-                },
-
-                // JC
-                {
-                    .Name     = Mnemonic::X86_JC,
-                    .Operands = { REL },
-                },
-
-                // JNC
-                {
-                    .Name     = Mnemonic::X86_JNC,
-                    .Operands = { REL },
-                },
-
-                // JZ
-                {
-                    .Name     = Mnemonic::X86_JZ,
-                    .Operands = { REL },
-                },
-
-                // JNZ
-                {
-                    .Name     = Mnemonic::X86_JNZ,
-                    .Operands = { REL },
-                },
-
-                // JNA
-                {
-                    .Name     = Mnemonic::X86_JNA,
-                    .Operands = { REL },
-                },
-
-                // JA
-                {
-                    .Name     = Mnemonic::X86_JA,
-                    .Operands = { REL },
-                },
-
-                // JS
-                {
-                    .Name     = Mnemonic::X86_JS,
-                    .Operands = { REL },
-                },
-
-                // JNS
-                {
-                    .Name     = Mnemonic::X86_JNS,
-                    .Operands = { REL },
-                },
-
-                // JP
-                {
-                    .Name     = Mnemonic::X86_JP,
-                    .Operands = { REL },
-                },
-
-                // JNP
-                {
-                    .Name     = Mnemonic::X86_JNP,
-                    .Operands = { REL },
-                },
-
-                // JL
-                {
-                    .Name     = Mnemonic::X86_JL,
-                    .Operands = { REL },
-                },
-
-                // JNL
-                {
-                    .Name     = Mnemonic::X86_JNL,
-                    .Operands = { REL },
-                },
-
-                // JLE
-                {
-                    .Name     = Mnemonic::X86_JLE,
-                    .Operands = { REL },
-                },
-
-                // JNLE
-                {
-                    .Name     = Mnemonic::X86_JNLE,
-                    .Operands = { REL },
-                },
-
-                // JCXZ
-                {
-                    .Name     = Mnemonic::X86_JCXZ,
-                    .Operands = { REL },
-                },
-
-                // JMP
-                {
-                    .Name     = Mnemonic::X86_JMP,
-                    .Operands = { REL },
-                },
-                {
-                    .Name     = Mnemonic::X86_JMP,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_JMP,
-                    .Operands = { MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_JMP,
-                    .Operands = { SEL },
-                },
-
-                // LAHF
-                {
-                    .Name = Mnemonic::X86_LAHF,
-                },
-
-                // LDS
-                {
-                    .Name     = Mnemonic::X86_LDS,
-                    .Operands = { REG, SEL },
-                },
-
-                // LEA
-                {
-                    .Name     = Mnemonic::X86_LEA,
-                    .Operands = { REG, MEM },
-                },
-
-                // LES
-                {
-                    .Name     = Mnemonic::X86_LES,
-                    .Operands = { REG, SEL },
-                },
-
-                // LOCK
-                {
-                    .Name = Mnemonic::X86_LOCK,
-                },
-
-                // LODSB
-                {
-                    .Name = Mnemonic::X86_LODSB,
-                },
-
-                // LODSW
-                {
-                    .Name = Mnemonic::X86_LODSW,
-                },
-
-                // LOOP
-                {
-                    .Name     = Mnemonic::X86_LOOP,
-                    .Operands = { REL8 },
-                },
-
-                // LOOPZ
-                {
-                    .Name     = Mnemonic::X86_LOOPZ,
-                    .Operands = { REL8 },
-                },
-
-                // LOOPNZ
-                {
-                    .Name     = Mnemonic::X86_LOOPNZ,
-                    .Operands = { REL8 },
-                },
-
-                // MOV
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { REG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { REG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { MEM, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { MEM, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { REG, SREG },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { MEM, SREG },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { SREG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { SREG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { REG_AL, SEL8 },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { REG_AX, SEL16 },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { SEL8, REG_AL },
-                },
-                {
-                    .Name     = Mnemonic::X86_MOV,
-                    .Operands = { SEL16, REG_AX },
-                },
-
-                {
-                    .Name = Mnemonic::X86_MOVSB,
-                },
-                {
-                    .Name = Mnemonic::X86_MOVSW,
-                },
-
-                {
-                    .Name     = Mnemonic::X86_MUL,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_MUL,
-                    .Operands = { MEM },
-                },
-
-                // NEG
-                {
-                    .Name     = Mnemonic::X86_NEG,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_NEG,
-                    .Operands = { MEM },
-                },
-
-                // NOP
-                {
-                    .Name = Mnemonic::X86_NOP,
-                },
-
-                // NOT
-                {
-                    .Name     = Mnemonic::X86_NOT,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_NOT,
-                    .Operands = { MEM },
-                },
-
-                // OR
-                {
-                    .Name     = Mnemonic::X86_OR,
-                    .Operands = { REG, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_OR,
-                    .Operands = { REG, MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_OR,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_OR,
-                    .Operands = { MEM, REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_OR,
-                    .Operands = { MEM, IMM },
-                },
-
-                // OUT
-                {
-                    .Name     = Mnemonic::X86_OUT,
-                    .Operands = { IMM8, REG_AL },
-                },
-                {
-                    .Name     = Mnemonic::X86_OUT,
-                    .Operands = { IMM8, REG_AX },
-                },
-                {
-                    .Name     = Mnemonic::X86_OUT,
-                    .Operands = { REG_DX, REG_AL },
-                },
-
-                {
-                    .Name     = Mnemonic::X86_OUT,
-                    .Operands = { REG_DX, REG_AX },
-                },
-
-                {
-                    .Name     = Mnemonic::X86_POP,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_POP,
-                    .Operands = { MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_POP,
-                    .Operands = { SREG },
-                },
-
-                {
-                    .Name = Mnemonic::X86_POPF,
-                },
-
-                {
-                    .Name     = Mnemonic::X86_PUSH,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_PUSH,
-                    .Operands = { MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_PUSH,
-                    .Operands = { SREG },
-                },
-
-                {
-                    .Name = Mnemonic::X86_PUSHF,
-                },
-
-                {
-                    .Name     = Mnemonic::X86_RCL,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_RCR,
-                    .Operands = { REG, IMM },
-                },
-
-                {
-                    .Name = Mnemonic::X86_REPZ,
-                },
-                {
-                    .Name = Mnemonic::X86_REPNZ,
-                },
-
-                {
-                    .Name = Mnemonic::X86_RETN,
-                },
-                {
-                    .Name = Mnemonic::X86_RETF,
-                },
-
-                {
-                    .Name     = Mnemonic::X86_ROL,
-                    .Operands = { REG, IMM },
-                },
-                {
-                    .Name     = Mnemonic::X86_ROR,
-                    .Operands = { REG, IMM },
-                },
-
-                {
-                    .Name = Mnemonic::X86_SAHF,
-                },
-
-                {
-                    .Name     = Mnemonic::X86_SAL,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_SAL,
-                    .Operands = { MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_SAL,
-                    .Operands = { REG, REG_CL },
-                },
-                {
-                    .Name     = Mnemonic::X86_SAL,
-                    .Operands = { MEM, REG_CL },
-                },
-
-                {
-                    .Name     = Mnemonic::X86_SAR,
-                    .Operands = { REG },
-                },
-                {
-                    .Name     = Mnemonic::X86_SAR,
-                    .Operands = { MEM },
-                },
-                {
-                    .Name     = Mnemonic::X86_SAR,
-                    .Operands = { REG, REG_CL },
-                },
-                {
-                    .Name     = Mnemonic::X86_SAR,
-                    .Operands = { MEM, REG_CL },
-                },
-            });
+            }
+        );
 
         merge(
             mnemonics,
@@ -1020,7 +231,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Mnemonic::X86_VERW, { .Names = { "verw" } } },
                 { Mnemonic::X86_LOADALL, { .Names = { "loadall" } } },
                 { Mnemonic::X86_STOREALL, { .Names = { "storeall" } } },
-            });
+            }
+        );
     }
 
     if (options.BitWidth >= 32)
@@ -1032,7 +244,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { 0b100100, { .Code = 0b100100, .Class = RegisterClass::Segment } },
                 // GS
                 { 0b100101, { .Code = 0b100101, .Class = RegisterClass::Segment } },
-            });
+            }
+        );
 
         merge(
             register_views,
@@ -1051,7 +264,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Register::X86_EBP, { .Code = 0b101, .Names = { "ebp" }, .BitWidth = 32 } },
                 { Register::X86_ESI, { .Code = 0b110, .Names = { "esi" }, .BitWidth = 32 } },
                 { Register::X86_EDI, { .Code = 0b111, .Names = { "edi" }, .BitWidth = 32 } },
-            });
+            }
+        );
 
         merge(
             mnemonics,
@@ -1152,7 +366,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Mnemonic::X86_SYSRET, { .Names = { "sysret" } } },
                 { Mnemonic::X86_SYSENTER, { .Names = { "sysenter" } } },
                 { Mnemonic::X86_SYSEXIT, { .Names = { "sysexit" } } },
-            });
+            }
+        );
     }
 
     if (options.BitWidth >= 64)
@@ -1176,7 +391,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { 0b1110, { .Code = 0b1110, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R15
                 { 0b1111, { .Code = 0b1111, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
-            });
+            }
+        );
 
         merge(
             register_views,
@@ -1232,12 +448,29 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Register::X86_R15W, { .Code = 0b1000, .Names = { "r15w" }, .BitWidth = 16 } },
                 { Register::X86_R15D, { .Code = 0b1000, .Names = { "r15d" }, .BitWidth = 32 } },
                 { Register::X86_R15, { .Code = 0b1000, .Names = { "r15" }, .BitWidth = 64 } },
-            });
+            }
+        );
 
         merge(
             mnemonics,
             {
-            });
+                { Mnemonic::X86_CDQE, { .Names = { "cdqe" } } },
+                { Mnemonic::X86_CQO, { .Names = { "cqo" } } },
+                { Mnemonic::X86_CMPSQ, { .Names = { "cmpsq" } } },
+                { Mnemonic::X86_CMPXCHG16B, { .Names = { "cmpxchg16b" } } },
+                { Mnemonic::X86_IRETQ, { .Names = { "iretq" } } },
+                { Mnemonic::X86_JRCXZ, { .Names = { "jrcxz" } } },
+                { Mnemonic::X86_LODSQ, { .Names = { "lodsq" } } },
+                { Mnemonic::X86_MOVSXD, { .Names = { "movsxd" } } },
+                { Mnemonic::X86_MOVSQ, { .Names = { "movsq" } } },
+                { Mnemonic::X86_POPFQ, { .Names = { "popfq" } } },
+                { Mnemonic::X86_PUSHFQ, { .Names = { "pushfq" } } },
+                { Mnemonic::X86_SCASQ, { .Names = { "scasq" } } },
+                { Mnemonic::X86_STOSQ, { .Names = { "stosq" } } },
+                { Mnemonic::X86_SWAPGS, { .Names = { "swapgs" } } },
+                { Mnemonic::X86_UDB, { .Names = { "udb" } } },
+            }
+        );
     }
 
     return InstructionSetArchitecture

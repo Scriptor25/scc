@@ -19,7 +19,7 @@ stack_top:
 .section .text
 .extern _start
 _start:
-    mov %esp, $stack_top
+    mov $stack_top, %esp
     call kernel_main
     cli
 .loop:

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <scc/common.hpp>
+#include <scc/encoding.hpp>
 
 #include <toolkit/result.hxx>
 
@@ -146,18 +147,18 @@ namespace scc::platform
 
     struct TargetDataLayout
     {
-        size_t PointerSize{};
-        size_t PointerAlign{};
+        std::size_t PointerSize{};
+        std::size_t PointerAlign{};
 
-        size_t MaxIntAlign{};
-        size_t MaxFloatAlign{};
-        size_t MaxVectorAlign{};
-        size_t MaxAggregateAlign{};
+        std::size_t MaxIntAlign{};
+        std::size_t MaxFloatAlign{};
+        std::size_t MaxVectorAlign{};
+        std::size_t MaxAggregateAlign{};
     };
 
     struct TargetCallLayout
     {
-        size_t StackAlign{};
+        std::size_t StackAlign{};
         bool HasRedZone{};
 
         TargetCallingConvention CallingConvention{};
@@ -174,7 +175,7 @@ namespace scc::platform
 
     struct RegisterDescriptor
     {
-        uint32_t Code{};
+        std::uint32_t Code{};
         RegisterClass Class{};
 
         bool Allocatable{};
@@ -184,11 +185,11 @@ namespace scc::platform
     {
         [[nodiscard]] std::string_view CanonicalName() const;
 
-        uint32_t Code{};
+        std::uint32_t Code{};
         std::vector<std::string_view> Names;
 
-        size_t BitWidth{};
-        size_t BitOffset{};
+        std::size_t BitWidth{};
+        std::size_t BitOffset{};
     };
 
     enum class OperandKind
@@ -205,26 +206,9 @@ namespace scc::platform
         OperandKind Kind{};
         RegisterClass Class{};
 
-        uint16_t MinBitWidth{};
-        uint16_t MaxBitWidth{};
+        std::uint8_t BitWidth{};
 
         Register Name{};
-    };
-
-    enum class EncodingKind
-    {
-        X86_ModRM,
-        X86_OpcodePlusRegister,
-        X86_Group,
-        X86_Relative,
-        X86_NoOperands,
-
-        RISCV_R,
-        RISCV_I,
-        RISCV_S,
-        RISCV_B,
-        RISCV_U,
-        RISCV_J,
     };
 
     struct InstructionForm
@@ -233,8 +217,7 @@ namespace scc::platform
 
         std::vector<OperandConstraint> Operands;
 
-        EncodingKind Encoding;
-        uint32_t EncodingIndex;
+        EncodingNode Encoding;
 
         TargetFeatures RequiredFeatures;
     };
@@ -244,15 +227,12 @@ namespace scc::platform
         [[nodiscard]] std::string_view CanonicalName() const;
 
         std::vector<std::string_view> Names;
-
-        uint32_t FormBegin{};
-        uint32_t FormEnd{};
     };
 
     struct IntermediateRepresentation
     {
-        std::unordered_set<size_t> LegalIntWidth;
-        std::unordered_set<size_t> LegalFloatWidth;
+        std::unordered_set<std::size_t> LegalIntWidth;
+        std::unordered_set<std::size_t> LegalFloatWidth;
     };
 
     struct InstructionSetArchitecture
@@ -268,9 +248,9 @@ namespace scc::platform
         TargetArchitecture Architecture{};
         TargetEndianness Endianness{};
 
-        uint8_t BitWidth{};
+        std::uint8_t BitWidth{};
 
-        std::unordered_map<uint32_t, RegisterDescriptor> Registers;
+        std::unordered_map<std::uint32_t, RegisterDescriptor> Registers;
         std::unordered_map<Register, RegisterView> RegisterViews;
 
         std::vector<InstructionForm> Forms;
@@ -290,7 +270,7 @@ namespace scc::platform
 
     struct Options
     {
-        uint8_t BitWidth{};
+        std::uint8_t BitWidth{};
     };
 
     /**
@@ -312,12 +292,12 @@ namespace scc::platform
         TargetSystem System{};
         TargetEnvironment Environment{};
 
-        uint8_t BitWidth{};
+        std::uint8_t BitWidth{};
     };
 
     toolkit::result<TargetTriple> ParseTriple(std::string_view triple);
 
-    extern const std::unordered_map<std::string_view, std::pair<TargetArchitecture, uint8_t>> architectures;
+    extern const std::unordered_map<std::string_view, std::pair<TargetArchitecture, std::uint8_t>> architectures;
     extern const std::unordered_map<std::string_view, TargetSystem> systems;
     extern const std::unordered_map<std::string_view, TargetEnvironment> environments;
 }

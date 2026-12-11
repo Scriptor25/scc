@@ -1,15 +1,5 @@
 #include <scc/encoding.hpp>
 
-scc::Encoding::Encoding(EncodingNode node)
-    : Nodes{ node }
-{
-}
-
-scc::Encoding::Encoding(std::vector<EncodingNode> nodes)
-    : Nodes(nodes)
-{
-}
-
 scc::ValueExpression scc::encode::Constant(std::uint64_t value)
 {
     return
@@ -53,7 +43,7 @@ scc::ValueExpression scc::encode::Unary(ExpressionKind kind, ValueExpression val
     return
     {
         .Kind = kind,
-        .Values = { value },
+        .Values = { std::move(value) },
     };
 }
 
@@ -62,7 +52,7 @@ scc::ValueExpression scc::encode::Binary(ExpressionKind kind, ValueExpression lh
     return
     {
         .Kind = kind,
-        .Values = { lhs, rhs },
+        .Values = { std::move(lhs), std::move(rhs) },
     };
 }
 
@@ -70,8 +60,8 @@ scc::ValueExpression scc::encode::BitwiseAnd(ValueExpression lhs, ValueExpressio
 {
     return Binary(
         ExpressionKind::BitwiseAnd,
-        lhs,
-        rhs
+        std::move(lhs),
+        std::move(rhs)
     );
 }
 
@@ -79,8 +69,8 @@ scc::ValueExpression scc::encode::BitwiseOr(ValueExpression lhs, ValueExpression
 {
     return Binary(
         ExpressionKind::BitwiseOr,
-        lhs,
-        rhs
+        std::move(lhs),
+        std::move(rhs)
     );
 }
 
@@ -88,8 +78,8 @@ scc::ValueExpression scc::encode::BitwiseXOr(ValueExpression lhs, ValueExpressio
 {
     return Binary(
         ExpressionKind::BitwiseXOr,
-        lhs,
-        rhs
+        std::move(lhs),
+        std::move(rhs)
     );
 }
 
@@ -97,7 +87,7 @@ scc::ValueExpression scc::encode::BitwiseAnd(ValueExpression lhs, std::uint64_t 
 {
     return Binary(
         ExpressionKind::BitwiseAnd,
-        lhs,
+        std::move(lhs),
         Constant(rhs)
     );
 }
@@ -106,7 +96,7 @@ scc::ValueExpression scc::encode::BitwiseOr(ValueExpression lhs, std::uint64_t r
 {
     return Binary(
         ExpressionKind::BitwiseOr,
-        lhs,
+        std::move(lhs),
         Constant(rhs)
     );
 }
@@ -115,7 +105,7 @@ scc::ValueExpression scc::encode::BitwiseXOr(ValueExpression lhs, std::uint64_t 
 {
     return Binary(
         ExpressionKind::BitwiseXOr,
-        lhs,
+        std::move(lhs),
         Constant(rhs)
     );
 }
@@ -125,7 +115,7 @@ scc::ValueExpression scc::encode::BitwiseAnd(std::uint64_t lhs, ValueExpression 
     return Binary(
         ExpressionKind::BitwiseAnd,
         Constant(lhs),
-        rhs
+        std::move(rhs)
     );
 }
 
@@ -134,7 +124,7 @@ scc::ValueExpression scc::encode::BitwiseOr(std::uint64_t lhs, ValueExpression r
     return Binary(
         ExpressionKind::BitwiseOr,
         Constant(lhs),
-        rhs
+        std::move(rhs)
     );
 }
 
@@ -143,7 +133,7 @@ scc::ValueExpression scc::encode::BitwiseXOr(std::uint64_t lhs, ValueExpression 
     return Binary(
         ExpressionKind::BitwiseXOr,
         Constant(lhs),
-        rhs
+        std::move(rhs)
     );
 }
 
@@ -151,8 +141,8 @@ scc::ValueExpression scc::encode::ShiftLeft(ValueExpression lhs, ValueExpression
 {
     return Binary(
         ExpressionKind::ShiftLeft,
-        lhs,
-        rhs
+        std::move(lhs),
+        std::move(rhs)
     );
 }
 
@@ -160,8 +150,8 @@ scc::ValueExpression scc::encode::ShiftRight(ValueExpression lhs, ValueExpressio
 {
     return Binary(
         ExpressionKind::ShiftRight,
-        lhs,
-        rhs
+        std::move(lhs),
+        std::move(rhs)
     );
 }
 
@@ -169,7 +159,7 @@ scc::ValueExpression scc::encode::ShiftLeft(ValueExpression lhs, std::uint64_t r
 {
     return Binary(
         ExpressionKind::ShiftLeft,
-        lhs,
+        std::move(lhs),
         Constant(rhs)
     );
 }
@@ -178,7 +168,7 @@ scc::ValueExpression scc::encode::ShiftRight(ValueExpression lhs, std::uint64_t 
 {
     return Binary(
         ExpressionKind::ShiftRight,
-        lhs,
+        std::move(lhs),
         Constant(rhs)
     );
 }
@@ -188,7 +178,7 @@ scc::ValueExpression scc::encode::ShiftLeft(std::uint64_t lhs, ValueExpression r
     return Binary(
         ExpressionKind::ShiftLeft,
         Constant(lhs),
-        rhs
+        std::move(rhs)
     );
 }
 
@@ -197,7 +187,7 @@ scc::ValueExpression scc::encode::ShiftRight(std::uint64_t lhs, ValueExpression 
     return Binary(
         ExpressionKind::ShiftRight,
         Constant(lhs),
-        rhs
+        std::move(rhs)
     );
 }
 
@@ -208,7 +198,7 @@ scc::ValueExpression scc::encode::BitExtract(ValueExpression value, std::uint32_
         .Kind = ExpressionKind::BitExtract,
         .BitOffset = bit_offset,
         .BitWidth = bit_width,
-        .Values = { value },
+        .Values = { std::move(value) },
     };
 }
 
@@ -217,8 +207,8 @@ scc::ValueExpression scc::encode::Select(ConditionExpression condition, ValueExp
     return
     {
         .Kind = ExpressionKind::Select,
-        .Values = { then_value, else_value },
-        .Conditions = { condition },
+        .Values = { std::move(then_value), std::move(else_value) },
+        .Conditions = { std::move(condition) },
     };
 }
 
@@ -260,7 +250,7 @@ scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, ValueExpression
     return
     {
         .Kind = ConditionKind::Equal,
-        .Values = { lhs, rhs },
+        .Values = { std::move(lhs), std::move(rhs) },
     };
 }
 
@@ -269,7 +259,7 @@ scc::ConditionExpression scc::encode::Equal(std::uint64_t lhs, ValueExpression r
     return
     {
         .Kind = ConditionKind::Equal,
-        .Values = { Constant(lhs), rhs },
+        .Values = { Constant(lhs), std::move(rhs) },
     };
 }
 
@@ -278,7 +268,7 @@ scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, std::uint64_t r
     return
     {
         .Kind = ConditionKind::Equal,
-        .Values = { lhs, Constant(rhs) },
+        .Values = { std::move(lhs), Constant(rhs) },
     };
 }
 
@@ -288,7 +278,7 @@ scc::EncodingNode scc::encode::Sequence(std::vector<EncodingNode> nodes)
     {
         .Data = EncodingSequence
         {
-            .Nodes = nodes,
+            .Nodes = std::move(nodes),
         },
     };
 }
@@ -299,7 +289,7 @@ scc::EncodingNode scc::encode::Choice(std::vector<EncodingChoice::Alternative> a
     {
         .Data = EncodingChoice
         {
-            .Alternatives = alternatives,
+            .Alternatives = std::move(alternatives),
         },
     };
 }
@@ -311,20 +301,8 @@ scc::EncodingNode scc::encode::Emit(std::uint32_t bit_width, ValueExpression val
         .Data = EncodingEmit
         {
             .BitWidth = bit_width,
-            .Value = value,
-            .Mappings = mappings,
-        },
-    };
-}
-
-scc::EncodingNode scc::encode::Reference(EncodingPatternId id, std::vector<ValueExpression> values)
-{
-    return
-    {
-        .Data = EncodingReference
-        {
-            .Id = id,
-            .Values = values,
+            .Value = std::move(value),
+            .Mappings = std::move(mappings),
         },
     };
 }
@@ -334,8 +312,8 @@ namespace
     using namespace scc;
     using namespace scc::encode;
 
-    // addi = [ +32 = 0x13 | (%0:code << 7) | (0 << 12) | (%1:code << 15) | (%2 << 20) ]
-    Encoding riscv_addi = Emit(
+    // addi = +32 = 0x13 | (%0:code << 7) | (0 << 12) | (%1:code << 15) | (%2 << 20)
+    auto riscv_addi = Emit(
         32,
         BitwiseOr(
             0x13,
@@ -364,8 +342,8 @@ namespace
         )
     );
 
-    // beq = [ +32 = 0x63 | ((%0:code & 31) << 15) | ((%1:code & 31) << 20) | (%2[12] << 31) | (%2[5:10] << 25) | (%2[1:4] << 8) | (%2[11] << 7) ]
-    Encoding riscv_beq = Emit(
+    // beq = +32 = 0x63 | ((%0:code & 31) << 15) | ((%1:code & 31) << 20) | (%2[12] << 31) | (%2[5:10] << 25) | (%2[1:4] << 8) | (%2[11] << 7)
+    auto riscv_beq = Emit(
         32,
         BitwiseOr(
             0x63,
@@ -465,7 +443,7 @@ namespace
     //   };
     //   +32 = %1:disp;
     // ];
-    Encoding x86_mov_r_m = Sequence({
+    auto x86_mov_r_m = Sequence({
         Emit(8, x86_rex),
         Emit(8, Constant(0x8B)),
 

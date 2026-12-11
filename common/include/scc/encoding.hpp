@@ -1,14 +1,11 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 #include <variant>
 #include <vector>
 
 namespace scc
 {
-    using EncodingPatternId = std::uint32_t;
-
     enum class ExpressionKind
     {
         Constant,
@@ -121,37 +118,13 @@ namespace scc
         std::vector<BitMapping> Mappings;
     };
 
-    struct EncodingPattern
-    {
-        EncodingPatternId Id;
-        std::string Name;
-
-        std::vector<EncodingNode> Nodes;
-    };
-
-    struct EncodingReference
-    {
-        EncodingPatternId Id;
-
-        std::vector<ValueExpression> Values;
-    };
-
     struct EncodingNode
     {
         std::variant<
             EncodingSequence,
             EncodingChoice,
-            EncodingEmit,
-            EncodingReference
+            EncodingEmit
         > Data;
-    };
-
-    struct Encoding
-    {
-        Encoding(EncodingNode node);
-        Encoding(std::vector<EncodingNode> nodes);
-
-        std::vector<EncodingNode> Nodes;
     };
 
     enum class OperandProperty : std::uint32_t
@@ -212,6 +185,5 @@ namespace scc
         EncodingNode Sequence(std::vector<EncodingNode> nodes);
         EncodingNode Choice(std::vector<EncodingChoice::Alternative> alternatives);
         EncodingNode Emit(std::uint32_t bit_width, ValueExpression value, std::vector<BitMapping> mappings = {});
-        EncodingNode Reference(EncodingPatternId id, std::vector<ValueExpression> values);
     }
 }
