@@ -130,10 +130,15 @@ namespace scc
     enum class OperandProperty : std::uint32_t
     {
         RegisterNumber,
+
         BaseRegister,
         IndexRegister,
+
         Scale,
         Displacement,
+
+        HasBaseRegister,
+        HasIndexRegister,
     };
 
     namespace encode

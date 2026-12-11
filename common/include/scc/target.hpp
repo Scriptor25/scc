@@ -175,7 +175,6 @@ namespace scc::platform
 
     struct RegisterDescriptor
     {
-        std::uint32_t Code{};
         RegisterClass Class{};
 
         bool Allocatable{};

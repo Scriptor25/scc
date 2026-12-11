@@ -21,36 +21,36 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             registers,
             {
                 // CS
-                { 0b100000, { .Code = 0b100000, .Class = RegisterClass::Segment } },
+                { 0b100000, { .Class = RegisterClass::Segment } },
                 // DS
-                { 0b100001, { .Code = 0b100001, .Class = RegisterClass::Segment } },
+                { 0b100001, { .Class = RegisterClass::Segment } },
                 // SS
-                { 0b100010, { .Code = 0b100010, .Class = RegisterClass::Segment } },
+                { 0b100010, { .Class = RegisterClass::Segment } },
                 // ES
-                { 0b100011, { .Code = 0b100011, .Class = RegisterClass::Segment } },
+                { 0b100011, { .Class = RegisterClass::Segment } },
 
                 // IP
-                { 0b101000, { .Code = 0b101000, .Class = RegisterClass::Special } },
+                { 0b101000, { .Class = RegisterClass::Special } },
 
                 // FLAGS
-                { 0b101001, { .Code = 0b101001, .Class = RegisterClass::Special } },
+                { 0b101001, { .Class = RegisterClass::Special } },
 
                 // A
-                { 0b000, { .Code = 0b000, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0000, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // C
-                { 0b001, { .Code = 0b001, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0001, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // D
-                { 0b010, { .Code = 0b010, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0010, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // B
-                { 0b011, { .Code = 0b011, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0011, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // SP
-                { 0b100, { .Code = 0b100, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0100, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // BP
-                { 0b101, { .Code = 0b101, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0101, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // SI
-                { 0b110, { .Code = 0b110, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0110, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // DI
-                { 0b111, { .Code = 0b111, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b0111, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
             }
         );
 
@@ -65,33 +65,33 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Register::X86_IP, { .Code = 0b101000, .Names = { "ip" }, .BitWidth = 16 } },
                 { Register::X86_FLAGS, { .Code = 0b101001, .Names = { "flags" }, .BitWidth = 16 } },
 
-                { Register::X86_AL, { .Code = 0b000, .Names = { "al" }, .BitWidth = 8 } },
-                { Register::X86_AH, { .Code = 0b000, .Names = { "ah" }, .BitWidth = 8, .BitOffset = 8 } },
-                { Register::X86_AX, { .Code = 0b000, .Names = { "ax" }, .BitWidth = 16 } },
+                { Register::X86_AL, { .Code = 0b0000, .Names = { "al" }, .BitWidth = 8 } },
+                { Register::X86_AH, { .Code = 0b0000, .Names = { "ah" }, .BitWidth = 8, .BitOffset = 8 } },
+                { Register::X86_AX, { .Code = 0b0000, .Names = { "ax" }, .BitWidth = 16 } },
 
-                { Register::X86_CL, { .Code = 0b001, .Names = { "cl" }, .BitWidth = 8 } },
-                { Register::X86_CH, { .Code = 0b001, .Names = { "ch" }, .BitWidth = 8, .BitOffset = 8 } },
-                { Register::X86_CX, { .Code = 0b001, .Names = { "cx" }, .BitWidth = 16 } },
+                { Register::X86_CL, { .Code = 0b0001, .Names = { "cl" }, .BitWidth = 8 } },
+                { Register::X86_CH, { .Code = 0b0001, .Names = { "ch" }, .BitWidth = 8, .BitOffset = 8 } },
+                { Register::X86_CX, { .Code = 0b0001, .Names = { "cx" }, .BitWidth = 16 } },
 
-                { Register::X86_DL, { .Code = 0b010, .Names = { "dl" }, .BitWidth = 8 } },
-                { Register::X86_DH, { .Code = 0b010, .Names = { "dh" }, .BitWidth = 8, .BitOffset = 8 } },
-                { Register::X86_DX, { .Code = 0b010, .Names = { "dx" }, .BitWidth = 16 } },
+                { Register::X86_DL, { .Code = 0b0010, .Names = { "dl" }, .BitWidth = 8 } },
+                { Register::X86_DH, { .Code = 0b0010, .Names = { "dh" }, .BitWidth = 8, .BitOffset = 8 } },
+                { Register::X86_DX, { .Code = 0b0010, .Names = { "dx" }, .BitWidth = 16 } },
 
-                { Register::X86_BL, { .Code = 0b011, .Names = { "bl" }, .BitWidth = 8 } },
-                { Register::X86_BH, { .Code = 0b011, .Names = { "bh" }, .BitWidth = 8, .BitOffset = 8 } },
-                { Register::X86_BX, { .Code = 0b011, .Names = { "bx" }, .BitWidth = 16 } },
+                { Register::X86_BL, { .Code = 0b0011, .Names = { "bl" }, .BitWidth = 8 } },
+                { Register::X86_BH, { .Code = 0b0011, .Names = { "bh" }, .BitWidth = 8, .BitOffset = 8 } },
+                { Register::X86_BX, { .Code = 0b0011, .Names = { "bx" }, .BitWidth = 16 } },
 
-                { Register::X86_SPL, { .Code = 0b100, .Names = { "spl" }, .BitWidth = 8 } },
-                { Register::X86_SP, { .Code = 0b100, .Names = { "sp" }, .BitWidth = 16 } },
+                { Register::X86_SPL, { .Code = 0b0100, .Names = { "spl" }, .BitWidth = 8 } },
+                { Register::X86_SP, { .Code = 0b0100, .Names = { "sp" }, .BitWidth = 16 } },
 
-                { Register::X86_BPL, { .Code = 0b101, .Names = { "bpl" }, .BitWidth = 8 } },
-                { Register::X86_BP, { .Code = 0b101, .Names = { "bp" }, .BitWidth = 16 } },
+                { Register::X86_BPL, { .Code = 0b0101, .Names = { "bpl" }, .BitWidth = 8 } },
+                { Register::X86_BP, { .Code = 0b0101, .Names = { "bp" }, .BitWidth = 16 } },
 
-                { Register::X86_SIL, { .Code = 0b110, .Names = { "sil" }, .BitWidth = 8 } },
-                { Register::X86_SI, { .Code = 0b110, .Names = { "si" }, .BitWidth = 16 } },
+                { Register::X86_SIL, { .Code = 0b0110, .Names = { "sil" }, .BitWidth = 8 } },
+                { Register::X86_SI, { .Code = 0b0110, .Names = { "si" }, .BitWidth = 16 } },
 
-                { Register::X86_DIL, { .Code = 0b111, .Names = { "dil" }, .BitWidth = 8 } },
-                { Register::X86_DI, { .Code = 0b111, .Names = { "di" }, .BitWidth = 16 } },
+                { Register::X86_DIL, { .Code = 0b0111, .Names = { "dil" }, .BitWidth = 8 } },
+                { Register::X86_DI, { .Code = 0b0111, .Names = { "di" }, .BitWidth = 16 } },
             }
         );
 
@@ -241,9 +241,9 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             registers,
             {
                 // FS
-                { 0b100100, { .Code = 0b100100, .Class = RegisterClass::Segment } },
+                { 0b100100, { .Class = RegisterClass::Segment } },
                 // GS
-                { 0b100101, { .Code = 0b100101, .Class = RegisterClass::Segment } },
+                { 0b100101, { .Class = RegisterClass::Segment } },
             }
         );
 
@@ -256,14 +256,14 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Register::X86_EIP, { .Code = 0b101000, .Names = { "eip" }, .BitWidth = 32 } },
                 { Register::X86_EFLAGS, { .Code = 0b101001, .Names = { "eflags" }, .BitWidth = 32 } },
 
-                { Register::X86_EAX, { .Code = 0b000, .Names = { "eax" }, .BitWidth = 32 } },
-                { Register::X86_ECX, { .Code = 0b001, .Names = { "ecx" }, .BitWidth = 32 } },
-                { Register::X86_EDX, { .Code = 0b010, .Names = { "edx" }, .BitWidth = 32 } },
-                { Register::X86_EBX, { .Code = 0b011, .Names = { "ebx" }, .BitWidth = 32 } },
-                { Register::X86_ESP, { .Code = 0b100, .Names = { "esp" }, .BitWidth = 32 } },
-                { Register::X86_EBP, { .Code = 0b101, .Names = { "ebp" }, .BitWidth = 32 } },
-                { Register::X86_ESI, { .Code = 0b110, .Names = { "esi" }, .BitWidth = 32 } },
-                { Register::X86_EDI, { .Code = 0b111, .Names = { "edi" }, .BitWidth = 32 } },
+                { Register::X86_EAX, { .Code = 0b0000, .Names = { "eax" }, .BitWidth = 32 } },
+                { Register::X86_ECX, { .Code = 0b0001, .Names = { "ecx" }, .BitWidth = 32 } },
+                { Register::X86_EDX, { .Code = 0b0010, .Names = { "edx" }, .BitWidth = 32 } },
+                { Register::X86_EBX, { .Code = 0b0011, .Names = { "ebx" }, .BitWidth = 32 } },
+                { Register::X86_ESP, { .Code = 0b0100, .Names = { "esp" }, .BitWidth = 32 } },
+                { Register::X86_EBP, { .Code = 0b0101, .Names = { "ebp" }, .BitWidth = 32 } },
+                { Register::X86_ESI, { .Code = 0b0110, .Names = { "esi" }, .BitWidth = 32 } },
+                { Register::X86_EDI, { .Code = 0b0111, .Names = { "edi" }, .BitWidth = 32 } },
             }
         );
 
@@ -376,21 +376,21 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             registers,
             {
                 // R8
-                { 0b1000, { .Code = 0b1000, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1000, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R9
-                { 0b1001, { .Code = 0b1001, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1001, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R10
-                { 0b1010, { .Code = 0b1010, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1010, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R11
-                { 0b1011, { .Code = 0b1011, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1011, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R12
-                { 0b1100, { .Code = 0b1100, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1100, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R13
-                { 0b1101, { .Code = 0b1101, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1101, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R14
-                { 0b1110, { .Code = 0b1110, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1110, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
                 // R15
-                { 0b1111, { .Code = 0b1111, .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
+                { 0b1111, { .Class = RegisterClass::GeneralPurpose, .Allocatable = true } },
             }
         );
 
@@ -414,40 +414,40 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
                 { Register::X86_R8D, { .Code = 0b1000, .Names = { "r8d" }, .BitWidth = 32 } },
                 { Register::X86_R8, { .Code = 0b1000, .Names = { "r8" }, .BitWidth = 64 } },
 
-                { Register::X86_R9B, { .Code = 0b1000, .Names = { "r9b" }, .BitWidth = 8 } },
-                { Register::X86_R9W, { .Code = 0b1000, .Names = { "r9w" }, .BitWidth = 16 } },
-                { Register::X86_R9D, { .Code = 0b1000, .Names = { "r9d" }, .BitWidth = 32 } },
-                { Register::X86_R9, { .Code = 0b1000, .Names = { "r9" }, .BitWidth = 64 } },
+                { Register::X86_R9B, { .Code = 0b1001, .Names = { "r9b" }, .BitWidth = 8 } },
+                { Register::X86_R9W, { .Code = 0b1001, .Names = { "r9w" }, .BitWidth = 16 } },
+                { Register::X86_R9D, { .Code = 0b1001, .Names = { "r9d" }, .BitWidth = 32 } },
+                { Register::X86_R9, { .Code = 0b1001, .Names = { "r9" }, .BitWidth = 64 } },
 
-                { Register::X86_R10B, { .Code = 0b1000, .Names = { "r10b" }, .BitWidth = 8 } },
-                { Register::X86_R10W, { .Code = 0b1000, .Names = { "r10w" }, .BitWidth = 16 } },
-                { Register::X86_R10D, { .Code = 0b1000, .Names = { "r10d" }, .BitWidth = 32 } },
-                { Register::X86_R10, { .Code = 0b1000, .Names = { "r10" }, .BitWidth = 64 } },
+                { Register::X86_R10B, { .Code = 0b1010, .Names = { "r10b" }, .BitWidth = 8 } },
+                { Register::X86_R10W, { .Code = 0b1010, .Names = { "r10w" }, .BitWidth = 16 } },
+                { Register::X86_R10D, { .Code = 0b1010, .Names = { "r10d" }, .BitWidth = 32 } },
+                { Register::X86_R10, { .Code = 0b1010, .Names = { "r10" }, .BitWidth = 64 } },
 
-                { Register::X86_R11B, { .Code = 0b1000, .Names = { "r11b" }, .BitWidth = 8 } },
-                { Register::X86_R11W, { .Code = 0b1000, .Names = { "r11w" }, .BitWidth = 16 } },
-                { Register::X86_R11D, { .Code = 0b1000, .Names = { "r11d" }, .BitWidth = 32 } },
-                { Register::X86_R11, { .Code = 0b1000, .Names = { "r11" }, .BitWidth = 64 } },
+                { Register::X86_R11B, { .Code = 0b1011, .Names = { "r11b" }, .BitWidth = 8 } },
+                { Register::X86_R11W, { .Code = 0b1011, .Names = { "r11w" }, .BitWidth = 16 } },
+                { Register::X86_R11D, { .Code = 0b1011, .Names = { "r11d" }, .BitWidth = 32 } },
+                { Register::X86_R11, { .Code = 0b1011, .Names = { "r11" }, .BitWidth = 64 } },
 
-                { Register::X86_R12B, { .Code = 0b1000, .Names = { "r12b" }, .BitWidth = 8 } },
-                { Register::X86_R12W, { .Code = 0b1000, .Names = { "r12w" }, .BitWidth = 16 } },
-                { Register::X86_R12D, { .Code = 0b1000, .Names = { "r12d" }, .BitWidth = 32 } },
-                { Register::X86_R12, { .Code = 0b1000, .Names = { "r12" }, .BitWidth = 64 } },
+                { Register::X86_R12B, { .Code = 0b1100, .Names = { "r12b" }, .BitWidth = 8 } },
+                { Register::X86_R12W, { .Code = 0b1100, .Names = { "r12w" }, .BitWidth = 16 } },
+                { Register::X86_R12D, { .Code = 0b1100, .Names = { "r12d" }, .BitWidth = 32 } },
+                { Register::X86_R12, { .Code = 0b1100, .Names = { "r12" }, .BitWidth = 64 } },
 
-                { Register::X86_R13B, { .Code = 0b1000, .Names = { "r13b" }, .BitWidth = 8 } },
-                { Register::X86_R13W, { .Code = 0b1000, .Names = { "r13w" }, .BitWidth = 16 } },
-                { Register::X86_R13D, { .Code = 0b1000, .Names = { "r13d" }, .BitWidth = 32 } },
-                { Register::X86_R13, { .Code = 0b1000, .Names = { "r13" }, .BitWidth = 64 } },
+                { Register::X86_R13B, { .Code = 0b1101, .Names = { "r13b" }, .BitWidth = 8 } },
+                { Register::X86_R13W, { .Code = 0b1101, .Names = { "r13w" }, .BitWidth = 16 } },
+                { Register::X86_R13D, { .Code = 0b1101, .Names = { "r13d" }, .BitWidth = 32 } },
+                { Register::X86_R13, { .Code = 0b1101, .Names = { "r13" }, .BitWidth = 64 } },
 
-                { Register::X86_R14B, { .Code = 0b1000, .Names = { "r14b" }, .BitWidth = 8 } },
-                { Register::X86_R14W, { .Code = 0b1000, .Names = { "r14w" }, .BitWidth = 16 } },
-                { Register::X86_R14D, { .Code = 0b1000, .Names = { "r14d" }, .BitWidth = 32 } },
-                { Register::X86_R14, { .Code = 0b1000, .Names = { "r14" }, .BitWidth = 64 } },
+                { Register::X86_R14B, { .Code = 0b1110, .Names = { "r14b" }, .BitWidth = 8 } },
+                { Register::X86_R14W, { .Code = 0b1110, .Names = { "r14w" }, .BitWidth = 16 } },
+                { Register::X86_R14D, { .Code = 0b1110, .Names = { "r14d" }, .BitWidth = 32 } },
+                { Register::X86_R14, { .Code = 0b1110, .Names = { "r14" }, .BitWidth = 64 } },
 
-                { Register::X86_R15B, { .Code = 0b1000, .Names = { "r15b" }, .BitWidth = 8 } },
-                { Register::X86_R15W, { .Code = 0b1000, .Names = { "r15w" }, .BitWidth = 16 } },
-                { Register::X86_R15D, { .Code = 0b1000, .Names = { "r15d" }, .BitWidth = 32 } },
-                { Register::X86_R15, { .Code = 0b1000, .Names = { "r15" }, .BitWidth = 64 } },
+                { Register::X86_R15B, { .Code = 0b1111, .Names = { "r15b" }, .BitWidth = 8 } },
+                { Register::X86_R15W, { .Code = 0b1111, .Names = { "r15w" }, .BitWidth = 16 } },
+                { Register::X86_R15D, { .Code = 0b1111, .Names = { "r15d" }, .BitWidth = 32 } },
+                { Register::X86_R15, { .Code = 0b1111, .Names = { "r15" }, .BitWidth = 64 } },
             }
         );
 
