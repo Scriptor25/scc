@@ -67,8 +67,15 @@ namespace scc::as
         [[nodiscard]] iterator<true> end() const;
 
         std::ostream &Print(std::ostream &stream) const override;
-        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table) const override;
-        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table, std::size_t offset) const override;
+        void Encode(
+            std::vector<std::uint8_t> &buffer,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
+        void Encode(
+            std::vector<std::uint8_t> &buffer,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table,
+            std::size_t offset) const override;
 
     private:
         const Platform &m_Platform;

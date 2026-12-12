@@ -478,8 +478,8 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
     {
         return OperandConstraint
         {
-            .Kind = OperandKind::Register,
-            .Class = RegisterClass::GeneralPurpose,
+            .Kind     = OperandKind::Register,
+            .Class    = RegisterClass::GeneralPurpose,
             .BitWidth = bit_width,
         };
     };
@@ -487,7 +487,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
     {
         return OperandConstraint
         {
-            .Kind = OperandKind::Memory,
+            .Kind     = OperandKind::Memory,
             .BitWidth = bit_width,
         };
     };
@@ -495,7 +495,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
     {
         return OperandConstraint
         {
-            .Kind = OperandKind::Immediate,
+            .Kind     = OperandKind::Immediate,
             .BitWidth = bit_width,
         };
     };
@@ -506,7 +506,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
 
         if (width > options.BitWidth)
             continue;
-        
+
         const auto reg = gp_register(width);
         const auto mem = memory(width);
         const auto imm = immediate(width);
@@ -576,7 +576,9 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             )
         );
 
-        const auto sib_0 = (scale_code_0 << 6) | ((Select(has_index_0, index_low_0, 0b100) << 3) | Select(has_base_0, base_low_0, 0b101));
+        const auto sib_0 = (scale_code_0 << 6)
+                           | (Select(has_index_0, index_low_0, 0b100) << 3)
+                           | (Select(has_base_0, base_low_0, 0b101) << 0);
 
         const auto has_base_1 = HasBaseRegister(1);
         const auto has_index_1 = HasIndexRegister(1);
@@ -599,7 +601,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
         const auto no_index_1 = !has_index_1;
 
         const auto no_base_no_index_1 = no_base_1 && no_index_1;
-        
+
         const auto requires_sib_1 = has_index_1 || base_requires_sib_1;
 
         const auto mod_1 = Select(
@@ -642,68 +644,82 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             )
         );
 
-        const auto sib_1 = (scale_code_1 << 6) | (Select(has_index_1, index_low_1, 0b100) << 3) | Select(has_base_1, base_low_1, 0b101);
+        const auto sib_1 = (scale_code_1 << 6)
+                           | (Select(has_index_1, index_low_1, 0b100) << 3)
+                           | (Select(has_base_1, base_low_1, 0b101) << 0);
 
-        const auto memory_tail_0 = Sequence({
-            Choice({
-                {
-                    .Condition = requires_sib_0,
-                    .Nodes = { Emit(8, sib_0) },
-                },
-            }),
+        const auto memory_tail_0 = Sequence(
+            {
+                Choice(
+                    {
+                        {
+                            .Condition = requires_sib_0,
+                            .Nodes     = { Emit(8, sib_0) },
+                        },
+                    }
+                ),
 
-            Choice({
-                {
-                    .Condition = no_base_0,
-                    .Nodes = { Emit(32, displacement_0) },
-                },
-                {
-                    .Condition = has_base_0 && displacement_zero_0 && !base_requires_disp32_0,
-                    .Nodes = {},
-                },
-                {
-                    .Condition = displacement_fits_i8_0,
-                    .Nodes = { Emit(8, displacement_0) },
-                },
-                {
-                    .Condition = Always(),
-                    .Nodes = { Emit(32, displacement_0) },
-                },
-            }),
-        });
+                Choice(
+                    {
+                        {
+                            .Condition = no_base_0,
+                            .Nodes     = { Emit(32, displacement_0) },
+                        },
+                        {
+                            .Condition = has_base_0 && displacement_zero_0 && !base_requires_disp32_0,
+                            .Nodes     = {},
+                        },
+                        {
+                            .Condition = displacement_fits_i8_0,
+                            .Nodes     = { Emit(8, displacement_0) },
+                        },
+                        {
+                            .Condition = Always(),
+                            .Nodes     = { Emit(32, displacement_0) },
+                        },
+                    }
+                ),
+            }
+        );
 
-        const auto memory_tail_1 = Sequence({
-            Choice({
-                {
-                    .Condition = requires_sib_1,
-                    .Nodes = { Emit(8, sib_1) },
-                },
-            }),
+        const auto memory_tail_1 = Sequence(
+            {
+                Choice(
+                    {
+                        {
+                            .Condition = requires_sib_1,
+                            .Nodes     = { Emit(8, sib_1) },
+                        },
+                    }
+                ),
 
-            Choice({
-                {
-                    .Condition = no_base_1,
-                    .Nodes = { Emit(32, displacement_1) },
-                },
-                {
-                    .Condition = has_base_1 && displacement_zero_1 && !base_requires_disp32_1,
-                    .Nodes = {},
-                },
-                {
-                    .Condition = displacement_fits_i8_1,
-                    .Nodes = { Emit(8, displacement_1) },
-                },
-                {
-                    .Condition = Always(),
-                    .Nodes = { Emit(32, displacement_1) },
-                },
-            }),
-        });
+                Choice(
+                    {
+                        {
+                            .Condition = no_base_1,
+                            .Nodes     = { Emit(32, displacement_1) },
+                        },
+                        {
+                            .Condition = has_base_1 && displacement_zero_1 && !base_requires_disp32_1,
+                            .Nodes     = {},
+                        },
+                        {
+                            .Condition = displacement_fits_i8_1,
+                            .Nodes     = { Emit(8, displacement_1) },
+                        },
+                        {
+                            .Condition = Always(),
+                            .Nodes     = { Emit(32, displacement_1) },
+                        },
+                    }
+                ),
+            }
+        );
 
         const auto operand_prefix = width == 16 && options.BitWidth != 16
-            ? std::vector<EncodingNode>{ Emit(8, 0x66) }
-            : std::vector<EncodingNode>{};
-        
+                                        ? std::vector<EncodingNode>{ Emit(8, 0x66) }
+                                        : std::vector<EncodingNode>{};
+
         // reg -> reg
         {
             auto encoding = operand_prefix;
@@ -713,7 +729,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
 
             forms.push_back(
                 {
-                    .Name = Mnemonic::X86_MOV,
+                    .Name     = Mnemonic::X86_MOV,
                     .Operands = { reg, reg },
                     .Encoding = Sequence(std::move(encoding)),
                 }
@@ -729,7 +745,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
 
             forms.push_back(
                 {
-                    .Name = Mnemonic::X86_MOV,
+                    .Name     = Mnemonic::X86_MOV,
                     .Operands = { reg, mem },
                     .Encoding = Sequence(std::move(encoding)),
                 }
@@ -746,7 +762,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
 
             forms.push_back(
                 {
-                    .Name = Mnemonic::X86_MOV,
+                    .Name     = Mnemonic::X86_MOV,
                     .Operands = { mem, reg },
                     .Encoding = Sequence(std::move(encoding)),
                 }

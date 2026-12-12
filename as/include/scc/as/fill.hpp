@@ -15,8 +15,15 @@ namespace scc::as
         [[nodiscard]] std::uint64_t GetValue() const;
 
         std::ostream &Print(std::ostream &stream) const override;
-        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table) const override;
-        void Encode(std::vector<std::uint8_t> &buffer, SymbolTable &symbol_table, FixupTable &fixup_table, std::size_t offset) const override;
+        void Encode(
+            std::vector<std::uint8_t> &buffer,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
+        void Encode(
+            std::vector<std::uint8_t> &buffer,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table,
+            std::size_t offset) const override;
 
     private:
         std::uint64_t m_Count;
