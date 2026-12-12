@@ -15,6 +15,10 @@ bool scc::as::SymbolOperand::Matches(const platform::OperandConstraint &constrai
 
 scc::EncodingInput::Operand scc::as::SymbolOperand::Generate() const
 {
+    // TODO: get ip register for platform
+    // TODO: use ip register as base register
+    // TODO: calculate displacement from current address to target address
+
     return
     {
         .Value      = {},
@@ -29,19 +33,19 @@ scc::EncodingInput::Operand scc::as::SymbolOperand::Generate() const
             },
             {
                 static_cast<std::uint32_t>(OperandProperty::BaseRegister),
-                base_register,
+                UINT64_MAX,
             },
             {
                 static_cast<std::uint32_t>(OperandProperty::IndexRegister),
-                index_register,
+                UINT64_MAX,
             },
             {
                 static_cast<std::uint32_t>(OperandProperty::Scale),
-                static_cast<std::uint64_t>(m_Scale),
+                UINT64_C(0),
             },
             {
                 static_cast<std::uint32_t>(OperandProperty::Displacement),
-                static_cast<std::uint64_t>(m_Displacement),
+                UINT64_C(0),
             },
         },
     };

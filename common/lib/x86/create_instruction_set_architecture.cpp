@@ -560,7 +560,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             )
         );
 
-        const auto modrm_0 = (mod_0 << 6) | ((RegisterNumber(1) & 0b111) << 3) | rm_0;
+        const auto modrm_0 = (mod_0 << 6) | ((Operand(1) & 0b111) << 3) | rm_0;
 
         const auto scale_code_0 = Select(
             scale_0 == 1,
@@ -628,7 +628,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             )
         );
 
-        const auto modrm_1 = (mod_1 << 6) | ((RegisterNumber(0) & 0b111) << 3) | rm_1;
+        const auto modrm_1 = (mod_1 << 6) | ((Operand(0) & 0b111) << 3) | rm_1;
 
         const auto scale_code_1 = Select(
             scale_1 == 1,
@@ -725,7 +725,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             auto encoding = operand_prefix;
 
             encoding.push_back(Emit(8, width == 8 ? 0x88 : 0x89));
-            encoding.push_back(Emit(8, 0xC0 | (((RegisterNumber(1) & 0b111) << 3) | (RegisterNumber(0) & 0b111))));
+            encoding.push_back(Emit(8, 0xC0 | (((Operand(1) & 0b111) << 3) | (Operand(0) & 0b111))));
 
             forms.push_back(
                 {

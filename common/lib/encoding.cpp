@@ -1,3 +1,4 @@
+#include <scc/assert.hpp>
 #include <scc/encoding.hpp>
 
 std::uint64_t scc::ValueExpression::Evaluate(const EncodingInput &input) const
@@ -9,7 +10,12 @@ std::uint64_t scc::ValueExpression::Evaluate(const EncodingInput &input) const
     case ExpressionKind::Operand:
         return input.Operands.at(OperandIndex).Value;
     case ExpressionKind::Property:
-        return input.Operands.at(OperandIndex).Properties.at(PropertyId);
+    {
+        const auto &properties = input.Operands.at(OperandIndex).Properties;
+        if (const auto it = properties.find(PropertyId); it != properties.end())
+            return it->second;
+        return UINT64_C(0);
+    }
     case ExpressionKind::Add:
         return Values[0].Evaluate(input) + Values[1].Evaluate(input);
     case ExpressionKind::Subtract:
@@ -33,11 +39,11 @@ std::uint64_t scc::ValueExpression::Evaluate(const EncodingInput &input) const
     case ExpressionKind::ShiftRight:
         return Values[0].Evaluate(input) >> Values[1].Evaluate(input);
     case ExpressionKind::SignExtend:
-        return TODO;
+        Error("TODO");
     case ExpressionKind::ZeroExtend:
-        return TODO;
+        Error("TODO");
     case ExpressionKind::Truncate:
-        return TODO;
+        Error("TODO");
     case ExpressionKind::BitExtract:
     {
         const auto value = Values[0].Evaluate(input);
@@ -49,6 +55,8 @@ std::uint64_t scc::ValueExpression::Evaluate(const EncodingInput &input) const
     }
     case ExpressionKind::Select:
         return Conditions[0].Evaluate(input) ? Values[0].Evaluate(input) : Values[1].Evaluate(input);
+    default:
+        Error("TODO");
     }
 }
 
@@ -77,13 +85,15 @@ bool scc::ConditionExpression::Evaluate(const EncodingInput &input) const
     case ConditionKind::Not:
         return !Conditions[0].Evaluate(input);
     case ConditionKind::IsSigned:
-        return TODO;
+        Error("TODO");
     case ConditionKind::IsAligned:
-        return TODO;
+        Error("TODO");
     case ConditionKind::FitsUnsigned:
-        return TODO;
+        Error("TODO");
     case ConditionKind::FitsSigned:
-        return TODO;
+        Error("TODO");
+    default:
+        Error("TODO");
     }
 }
 
