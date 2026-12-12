@@ -2,17 +2,17 @@
 
 #include <iomanip>
 
-scc::as::Data::Data(std::vector<uint8_t> data)
+scc::as::Data::Data(std::vector<std::uint8_t> data)
     : m_Data(std::move(data))
 {
 }
 
-scc::as::Data::Data(std::span<const uint8_t> data)
+scc::as::Data::Data(std::span<const std::uint8_t> data)
     : m_Data(data.begin(), data.end())
 {
 }
 
-std::span<const uint8_t> scc::as::Data::GetData() const
+std::span<const std::uint8_t> scc::as::Data::GetData() const
 {
     return m_Data;
 }
@@ -34,7 +34,18 @@ std::ostream &scc::as::Data::Print(std::ostream &stream) const
     return stream;
 }
 
-void scc::as::Data::Encode(std::vector<uint8_t> &buffer, SymbolTable &, FixupTable &) const
+void scc::as::Data::Encode(
+    std::vector<std::uint8_t> &buffer,
+    SymbolTable &,
+    FixupTable &) const
 {
     buffer.insert(buffer.end(), m_Data.begin(), m_Data.end());
+}
+
+void scc::as::Data::Encode(
+    std::vector<std::uint8_t> &,
+    SymbolTable &,
+    FixupTable &,
+    std::size_t) const
+{
 }

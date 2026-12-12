@@ -193,11 +193,9 @@ namespace scc::platform
 
     enum class OperandKind
     {
-        Register,
         Immediate,
+        Register,
         Memory,
-        Relative,
-        Selector,
     };
 
     struct OperandConstraint
@@ -217,8 +215,6 @@ namespace scc::platform
         std::vector<OperandConstraint> Operands;
 
         EncodingNode Encoding;
-
-        TargetFeatures RequiredFeatures;
     };
 
     struct MnemonicDescriptor

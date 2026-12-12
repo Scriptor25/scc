@@ -27,6 +27,63 @@ scc::as::MemoryOperand::MemoryOperand(
 {
 }
 
+bool scc::as::MemoryOperand::Matches(const platform::OperandConstraint &constraint) const
+{
+    return constraint.Kind == platform::OperandKind::Memory;
+}
+
+scc::EncodingInput::Operand scc::as::MemoryOperand::Generate() const
+{
+    std::uint64_t base_register;
+    if (m_BaseRegister)
+    {
+        const auto &view = m_Platform.ISA.RegisterViews.at(*m_BaseRegister);
+        base_register = view.Code;
+    }
+    else
+        base_register = ~std::uint64_t{};
+
+    std::uint64_t index_register;
+    if (m_IndexRegister)
+    {
+        const auto &view = m_Platform.ISA.RegisterViews.at(*m_IndexRegister);
+        index_register = view.Code;
+    }
+    else
+        index_register = ~std::uint64_t{};
+
+    return
+    {
+        .Value      = {},
+        .Properties = {
+            {
+                static_cast<std::uint32_t>(OperandProperty::HasBaseRegister),
+                m_BaseRegister.has_value() ? UINT64_C(1) : UINT64_C(0),
+            },
+            {
+                static_cast<std::uint32_t>(OperandProperty::HasIndexRegister),
+                m_IndexRegister.has_value() ? UINT64_C(1) : UINT64_C(0),
+            },
+            {
+                static_cast<std::uint32_t>(OperandProperty::BaseRegister),
+                base_register,
+            },
+            {
+                static_cast<std::uint32_t>(OperandProperty::IndexRegister),
+                index_register,
+            },
+            {
+                static_cast<std::uint32_t>(OperandProperty::Scale),
+                static_cast<std::uint64_t>(m_Scale),
+            },
+            {
+                static_cast<std::uint32_t>(OperandProperty::Displacement),
+                static_cast<std::uint64_t>(m_Displacement),
+            },
+        },
+    };
+}
+
 std::ostream &scc::as::MemoryOperand::Print(std::ostream &stream) const
 {
     PrintSelector(stream);

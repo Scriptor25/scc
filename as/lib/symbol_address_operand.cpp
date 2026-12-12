@@ -13,6 +13,20 @@ scc::as::Immediate scc::as::SymbolAddressOperand::GetImmediate() const
     return m_Symbol->GetAddress();
 }
 
+bool scc::as::SymbolAddressOperand::Matches(const platform::OperandConstraint &constraint) const
+{
+    return constraint.Kind == platform::OperandKind::Immediate;
+}
+
+scc::EncodingInput::Operand scc::as::SymbolAddressOperand::Generate() const
+{
+    return
+    {
+        .Value      = m_Symbol->GetAddress(),
+        .Properties = {},
+    };
+}
+
 std::ostream &scc::as::SymbolAddressOperand::Print(std::ostream &stream) const
 {
     return PrintSelector(stream) << '$' << m_Symbol->GetName();

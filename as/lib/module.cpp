@@ -126,21 +126,5 @@ void scc::as::Module::Encode(std::vector<uint8_t> &buffer) const
             fragment.Encode(buffer, symbol_table, fixup_table);
         }
 
-    switch (m_Platform.ABI.ObjectFormat)
-    {
-    case platform::TargetObjectFormat::Raw:
-        break;
-
-    case platform::TargetObjectFormat::ELF:
-        break;
-
-    case platform::TargetObjectFormat::PE:
-        break;
-
-    case platform::TargetObjectFormat::COFF:
-        break;
-
-    case platform::TargetObjectFormat::MachO:
-        break;
-    }
+    // TODO: write symbol table, fixup table and buffer to object file
 }

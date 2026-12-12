@@ -3,6 +3,7 @@
 #include <scc/as/as.hpp>
 
 #include <scc/common.hpp>
+#include <scc/target.hpp>
 
 #include <format>
 #include <iosfwd>
@@ -21,6 +22,9 @@ namespace scc::as
         [[nodiscard]] const Platform &GetPlatform() const;
 
         [[nodiscard]] virtual Immediate GetImmediate() const;
+
+        [[nodiscard]] virtual bool Matches(const platform::OperandConstraint &constraint) const = 0;
+        [[nodiscard]] virtual EncodingInput::Operand Generate() const = 0;
 
         virtual std::ostream &Print(std::ostream &stream) const = 0;
 
@@ -47,6 +51,9 @@ namespace scc::as
 
         [[nodiscard]] Immediate GetImmediate() const override;
 
+        [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
+        [[nodiscard]] EncodingInput::Operand Generate() const override;
+
         std::ostream &Print(std::ostream &stream) const override;
 
         [[nodiscard]] Immediate GetValue() const;
@@ -59,6 +66,9 @@ namespace scc::as
     {
     public:
         explicit StringOperand(const Platform &platform, std::string value);
+
+        [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
+        [[nodiscard]] EncodingInput::Operand Generate() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -75,6 +85,9 @@ namespace scc::as
 
         [[nodiscard]] Immediate GetImmediate() const override;
 
+        [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
+        [[nodiscard]] EncodingInput::Operand Generate() const override;
+
         std::ostream &Print(std::ostream &stream) const override;
 
         [[nodiscard]] Symbol *GetSymbol() const;
@@ -87,6 +100,9 @@ namespace scc::as
     {
     public:
         explicit RegisterOperand(const Platform &platform, Register register_);
+
+        [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
+        [[nodiscard]] EncodingInput::Operand Generate() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -109,6 +125,9 @@ namespace scc::as
             std::optional<Register> base_register,
             std::optional<Register> index_register,
             uint8_t scale);
+
+        [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
+        [[nodiscard]] EncodingInput::Operand Generate() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -133,6 +152,9 @@ namespace scc::as
     {
     public:
         explicit SymbolOperand(const Platform &platform, Symbol *symbol);
+
+        [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
+        [[nodiscard]] EncodingInput::Operand Generate() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 

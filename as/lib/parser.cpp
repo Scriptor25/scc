@@ -346,13 +346,7 @@ toolkit::result<> scc::as::Parser::ParseLine()
     if (Skip(TokenType::Symbol, ".section"))
     {
         std::string name;
-        auto set_name = [&name](Token &&token) -> toolkit::result<>
-        {
-            name = std::move(token.Value);
-            return {};
-        };
-
-        if (auto res = Expect(TokenType::Symbol) & set_name; !res)
+        if (auto res = Expect(TokenType::Symbol).extract(&Token::Value) >> name; !res)
             return res;
 
         m_Section = m_Module.GetOrCreateSection(name);
@@ -387,13 +381,7 @@ toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseAndEvaluateDirective(
     const std::string &end_value)
 {
     std::string directive;
-    auto set_directive = [&directive](Token &&token) -> toolkit::result<>
-    {
-        directive = std::move(token.Value);
-        return {};
-    };
-
-    if (auto res = Expect(TokenType::Symbol) & set_directive; !res)
+    if (auto res = Expect(TokenType::Symbol).extract(&Token::Value) >> directive; !res)
         return res;
 
     std::vector<OperandPtr> operands;
@@ -455,13 +443,7 @@ toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseDirectiveOperand()
 toolkit::result<scc::as::InstructionPtr> scc::as::Parser::ParseInstruction()
 {
     std::string name;
-    auto set_name = [&name](Token &&token) -> toolkit::result<>
-    {
-        name = std::move(token.Value);
-        return {};
-    };
-
-    if (auto res = Expect(TokenType::Symbol) & set_name; !res)
+    if (auto res = Expect(TokenType::Symbol).extract(&Token::Value) >> name; !res)
         return res;
 
     const auto mnemonic = m_Platform.ISA.FindMnemonicName(name);
@@ -496,7 +478,7 @@ toolkit::result<std::vector<scc::as::OperandPtr>> scc::as::Parser::ParseOperands
     return operands;
 }
 
-toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseOperand(bool selector)
+toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseOperand(const bool selector)
 {
     if (At(TokenType::Other, "$"))
         return ParseAddressOperand();
@@ -549,13 +531,7 @@ toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseSymbolOperand()
 toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseRegisterOperand(bool selector)
 {
     std::string name;
-    auto set_name = [&name](Token &&token) -> toolkit::result<>
-    {
-        name = std::move(token.Value);
-        return {};
-    };
-
-    if (auto res = Expect(TokenType::Register) & set_name; !res)
+    if (auto res = Expect(TokenType::Register).extract(&Token::Value) >> name; !res)
         return res;
 
     auto reg = m_Platform.ISA.FindRegisterName(name);
@@ -611,36 +587,19 @@ toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseMemoryOperand(bool se
         return res;
 
     std::string base_name;
-    auto set_base_name = [&base_name](Token &&token) -> toolkit::result<>
-    {
-        base_name = std::move(token.Value);
-        return {};
-    };
-
-    if (auto res = Expect(TokenType::Register) & set_base_name; !res)
+    if (auto res = Expect(TokenType::Register).extract(&Token::Value) >> base_name; !res)
         return res;
 
     std::string index_name;
-    auto set_index_name = [&index_name](Token &&token) -> toolkit::result<>
-    {
-        index_name = std::move(token.Value);
-        return {};
-    };
-
     Immediate scale{};
-    auto set_scale = [&scale](Token &&token) -> toolkit::result<>
-    {
-        scale = token.Imm;
-        return {};
-    };
 
     if (Skip(TokenType::Other, ","))
     {
-        if (auto res = Expect(TokenType::Register) & set_index_name; !res)
+        if (auto res = Expect(TokenType::Register).extract(&Token::Value) >> index_name; !res)
             return res;
 
         if (Skip(TokenType::Other, ","))
-            if (auto res = Expect(TokenType::Immediate) & set_scale; !res)
+            if (auto res = Expect(TokenType::Immediate).extract(&Token::Imm) >> scale; !res)
                 return res;
     }
 
@@ -675,13 +634,7 @@ toolkit::result<scc::as::OperandPtr> scc::as::Parser::ParseMemoryOperand(bool se
 toolkit::result<scc::as::Symbol *> scc::as::Parser::ParseSymbol()
 {
     std::string label;
-    auto set_label = [&label](Token &&token) -> toolkit::result<>
-    {
-        label = std::move(token.Value);
-        return {};
-    };
-
-    if (auto res = Expect(TokenType::Symbol) & set_label; !res)
+    if (auto res = Expect(TokenType::Symbol).extract(&Token::Value) >> label; !res)
         return res;
 
     if (label.front() == '.')

@@ -26,39 +26,55 @@ scc::Mnemonic scc::as::Instruction::GetMnemonic() const
     return m_Mnemonic;
 }
 
-size_t scc::as::Instruction::GetOperandCount() const
+std::size_t scc::as::Instruction::GetOperandCount() const
 {
     return m_Operands.size();
 }
 
-scc::as::Operand &scc::as::Instruction::operator[](const size_t index)
+scc::as::Operand &scc::as::Instruction::operator[](const std::size_t index)
 {
     return *m_Operands[index];
 }
 
-const scc::as::Operand &scc::as::Instruction::operator[](const size_t index) const
+const scc::as::Operand &scc::as::Instruction::operator[](const std::size_t index) const
 {
     return *m_Operands[index];
 }
 
 scc::as::Instruction::iterator<false> scc::as::Instruction::begin()
 {
-    return { size_t(), m_Operands };
+    return
+    {
+        .index    = std::size_t(),
+        .operands = m_Operands,
+    };
 }
 
 scc::as::Instruction::iterator<false> scc::as::Instruction::end()
 {
-    return { ~size_t(), m_Operands };
+    return
+    {
+        .index    = ~std::size_t(),
+        .operands = m_Operands,
+    };
 }
 
 scc::as::Instruction::iterator<true> scc::as::Instruction::begin() const
 {
-    return { size_t(), m_Operands };
+    return
+    {
+        .index    = std::size_t(),
+        .operands = m_Operands,
+    };
 }
 
 scc::as::Instruction::iterator<true> scc::as::Instruction::end() const
 {
-    return { ~size_t(), m_Operands };
+    return
+    {
+        .index    = ~std::size_t(),
+        .operands = m_Operands,
+    };
 }
 
 std::ostream &scc::as::Instruction::Print(std::ostream &stream) const
@@ -84,13 +100,60 @@ std::ostream &scc::as::Instruction::Print(std::ostream &stream) const
 }
 
 void scc::as::Instruction::Encode(
-    std::vector<uint8_t> &buffer,
+    std::vector<std::uint8_t> &buffer,
     SymbolTable &symbol_table,
     FixupTable &fixup_table) const
 {
-    const auto *mnemonic = m_Platform.ISA.FindMnemonic(m_Mnemonic);
+    (void) symbol_table;
+    (void) fixup_table;
 
+    const auto *mnemonic = m_Platform.ISA.FindMnemonic(m_Mnemonic);
     Assert(mnemonic, "mnemonic must not be null");
 
-    Print(std::cerr << "TODO: ") << std::endl;
+    for (const auto &form : m_Platform.ISA.Forms)
+    {
+        if (form.Name != m_Mnemonic)
+            continue;
+
+        if (m_Operands.size() != form.Operands.size())
+            continue;
+
+        std::size_t i{};
+        for (; i < m_Operands.size(); ++i)
+            if (!m_Operands[i]->Matches(form.Operands[i]))
+                break;
+
+        if (i < m_Operands.size())
+            continue;
+
+        std::vector<EncodingInput::Operand> operands(m_Operands.size());
+        for (std::size_t j{}; j < m_Operands.size(); ++j)
+            operands[j] = m_Operands[j]->Generate();
+
+        const EncodingInput input
+        {
+            .Operands = std::move(operands),
+        };
+
+        form.Encoding.Evaluate(input, buffer);
+        break;
+    }
+
+    Print(std::cerr << "TODO: encode ") << std::endl;
+}
+
+void scc::as::Instruction::Encode(
+    std::vector<std::uint8_t> &buffer,
+    SymbolTable &symbol_table,
+    FixupTable &fixup_table,
+    const std::size_t offset) const
+{
+    (void) buffer;
+    (void) symbol_table;
+    (void) fixup_table;
+
+    const auto *mnemonic = m_Platform.ISA.FindMnemonic(m_Mnemonic);
+    Assert(mnemonic, "mnemonic must not be null");
+
+    Print(std::cerr << "TODO: encode ") << " at " << offset << std::endl;
 }

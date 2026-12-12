@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <variant>
 #include <vector>
 
@@ -59,8 +60,21 @@ namespace scc
     struct ValueExpression;
     struct ConditionExpression;
 
+    struct EncodingInput
+    {
+        struct Operand
+        {
+            std::uint64_t Value{};
+            std::unordered_map<std::uint32_t, std::uint64_t> Properties;
+        };
+
+        std::vector<Operand> Operands;
+    };
+
     struct ValueExpression
     {
+        [[nodiscard]] std::uint64_t Evaluate(const EncodingInput &input) const;
+
         ExpressionKind Kind;
 
         std::uint64_t Constant{};
@@ -76,6 +90,8 @@ namespace scc
 
     struct ConditionExpression
     {
+        [[nodiscard]] bool Evaluate(const EncodingInput &input) const;
+
         ConditionKind Kind;
 
         std::uint32_t BitWidth{};
@@ -120,6 +136,18 @@ namespace scc
 
     struct EncodingNode
     {
+        void Evaluate(
+            const EncodingInput &input,
+            std::vector<std::uint8_t> &buffer) const;
+        void Evaluate(
+            const EncodingInput &input,
+            std::vector<std::uint8_t> &buffer,
+            std::size_t offset) const;
+        void Evaluate(
+            const EncodingInput &input,
+            std::vector<std::uint8_t> &buffer,
+            const std::function<void(std::vector<std::uint8_t> &, std::uint8_t)> &emit) const;
+
         std::variant<
             EncodingSequence,
             EncodingChoice,
@@ -129,16 +157,14 @@ namespace scc
 
     enum class OperandProperty : std::uint32_t
     {
-        RegisterNumber,
+        HasBaseRegister,
+        HasIndexRegister,
 
         BaseRegister,
         IndexRegister,
 
         Scale,
         Displacement,
-
-        HasBaseRegister,
-        HasIndexRegister,
     };
 
     namespace encode
@@ -178,8 +204,6 @@ namespace scc
         ValueExpression Select(ConditionExpression condition, ValueExpression then_value, std::uint64_t else_value);
         ValueExpression Select(ConditionExpression condition, std::uint64_t then_value, ValueExpression else_value);
         ValueExpression Select(ConditionExpression condition, std::uint64_t then_value, std::uint64_t else_value);
-
-        ValueExpression RegisterNumber(std::uint32_t operand_index);
 
         ValueExpression BaseRegister(std::uint32_t operand_index);
         ValueExpression IndexRegister(std::uint32_t operand_index);

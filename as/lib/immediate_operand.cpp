@@ -11,6 +11,20 @@ scc::as::Immediate scc::as::ImmediateOperand::GetImmediate() const
     return m_Value;
 }
 
+bool scc::as::ImmediateOperand::Matches(const platform::OperandConstraint &constraint) const
+{
+    return constraint.Kind == platform::OperandKind::Immediate;
+}
+
+scc::EncodingInput::Operand scc::as::ImmediateOperand::Generate() const
+{
+    return
+    {
+        .Value      = m_Value,
+        .Properties = {},
+    };
+}
+
 std::ostream &scc::as::ImmediateOperand::Print(std::ostream &stream) const
 {
     return PrintSelector(stream) << "$0x" << std::hex << m_Value;
