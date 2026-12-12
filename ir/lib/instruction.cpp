@@ -51,7 +51,7 @@ size_t scc::ir::Instruction::GetSuccessorCount() const
     return 0;
 }
 
-scc::ir::Block *scc::ir::Instruction::GetSuccessor(const size_t index) const
+scc::ir::Block *scc::ir::Instruction::GetSuccessor(const std::size_t index) const
 {
     ErrorOutOfBounds(index, 0);
 }

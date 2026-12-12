@@ -59,7 +59,7 @@ size_t scc::ir::DirectBranchInstruction::GetSuccessorCount() const
     return 1;
 }
 
-scc::ir::Block *scc::ir::DirectBranchInstruction::GetSuccessor(const size_t index) const
+scc::ir::Block *scc::ir::DirectBranchInstruction::GetSuccessor(const std::size_t index) const
 {
     AssertInBounds(index, 1);
 

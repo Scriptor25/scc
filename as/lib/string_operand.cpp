@@ -15,7 +15,11 @@ bool scc::as::StringOperand::Matches(const platform::OperandConstraint &) const
     return false;
 }
 
-scc::EncodingInput::Operand scc::as::StringOperand::Generate() const
+scc::EncodingInput::Operand scc::as::StringOperand::Generate(
+    const Fragment *user,
+    std::size_t offset,
+    SymbolTable &symbol_table,
+    FixupTable &fixup_table) const
 {
     Error("operand is not inline");
 }

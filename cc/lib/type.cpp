@@ -10,15 +10,15 @@ namespace
     struct IntegerInfo
     {
         bool Signed;
-        size_t BitWidth;
-        size_t Rank;
+        std::size_t BitWidth;
+        std::size_t Rank;
         scc::cc::IntegerKind Swap;
     };
 
     struct FloatingPointInfo
     {
-        size_t BitWidth;
-        size_t Rank;
+        std::size_t BitWidth;
+        std::size_t Rank;
     };
 }
 
@@ -328,7 +328,7 @@ scc::cc::StructType::StructType(std::string name, std::vector<StructElement> ele
 
 size_t scc::cc::StructType::GetBitWidth(Context &context) const
 {
-    size_t bit_width = 0;
+    std::size_t bit_width = 0;
     for (auto &element : Elements)
         bit_width += element.Ty->GetBitWidth(context);
 
@@ -380,7 +380,7 @@ scc::cc::UnionType::UnionType(std::string name, std::vector<UnionElement> elemen
 
 size_t scc::cc::UnionType::GetBitWidth(Context &context) const
 {
-    size_t bit_width = 0;
+    std::size_t bit_width = 0;
     for (auto &element : Elements)
         if (const auto element_bit_width = element.Ty->GetBitWidth(context); element_bit_width > bit_width)
             bit_width = element_bit_width;
@@ -538,7 +538,7 @@ const scc::cc::Type *scc::cc::PointerType::Decay(Context &) const
 
 scc::cc::ArrayType::ArrayType(
     const QualifiedType element,
-    const size_t count)
+    const std::size_t count)
     : Type(TypeKind::Array),
       Element(element),
       Count(count)

@@ -49,7 +49,7 @@ namespace scc::cc
         const ArrayType *GetArrayType(QualifiedType element);
         const ArrayType *GetArrayType(
             QualifiedType element,
-            size_t count);
+            std::size_t count);
 
         const FunctionType *GetFunctionType(
             QualifiedType result,

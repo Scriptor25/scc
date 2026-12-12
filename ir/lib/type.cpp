@@ -28,7 +28,7 @@ size_t scc::ir::Type::GetElementCount() const
     return 0;
 }
 
-const scc::ir::Type *scc::ir::Type::GetElement(const size_t index) const
+const scc::ir::Type *scc::ir::Type::GetElement(const std::size_t index) const
 {
     ErrorOutOfBounds(index, 0);
 }

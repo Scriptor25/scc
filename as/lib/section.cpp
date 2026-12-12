@@ -42,19 +42,19 @@ size_t scc::as::Section::size() const
     return m_Fragments.size();
 }
 
-scc::as::Fragment &scc::as::Section::operator[](const size_t index)
+scc::as::Fragment &scc::as::Section::operator[](const std::size_t index)
 {
     return *m_Fragments[index];
 }
 
-const scc::as::Fragment &scc::as::Section::operator[](const size_t index) const
+const scc::as::Fragment &scc::as::Section::operator[](const std::size_t index) const
 {
     return *m_Fragments[index];
 }
 
 scc::as::Section::iterator<false> scc::as::Section::begin()
 {
-    return { size_t(), m_Fragments };
+    return { std::size_t(), m_Fragments };
 }
 
 scc::as::Section::iterator<false> scc::as::Section::end()
@@ -64,7 +64,7 @@ scc::as::Section::iterator<false> scc::as::Section::end()
 
 scc::as::Section::iterator<true> scc::as::Section::begin() const
 {
-    return { size_t(), m_Fragments };
+    return { std::size_t(), m_Fragments };
 }
 
 scc::as::Section::iterator<true> scc::as::Section::end() const
@@ -76,7 +76,7 @@ std::ostream &scc::as::Section::Print(std::ostream &stream) const
 {
     stream << ".section " << m_Name << '\n';
 
-    size_t i;
+    std::size_t i;
 
     for (i = 0; i < m_Fragments.size(); ++i)
     {

@@ -12,7 +12,7 @@ scc::as::Symbol::Symbol(std::string name)
 {
 }
 
-scc::as::Symbol::Symbol(Section &section, const size_t index, std::string name)
+scc::as::Symbol::Symbol(Section &section, const std::size_t index, std::string name)
     : m_Name(std::move(name)),
       m_Resolved(true),
       m_Section(&section),
@@ -26,14 +26,14 @@ void scc::as::Symbol::SetName(std::string name)
     m_Name = std::move(name);
 }
 
-void scc::as::Symbol::SetLocation(Section &section, const size_t index)
+void scc::as::Symbol::SetLocation(Section &section, const std::size_t index)
 {
     m_Resolved = true;
     m_Section = &section;
     m_Index = index;
 }
 
-void scc::as::Symbol::SetAddress(const size_t address)
+void scc::as::Symbol::SetAddress(const std::size_t address)
 {
     m_Resolved = true;
     m_Section = {};
@@ -48,6 +48,11 @@ const std::string &scc::as::Symbol::GetName() const
 bool scc::as::Symbol::IsResolved() const
 {
     return m_Resolved;
+}
+
+bool scc::as::Symbol::IsImmediate() const
+{
+    return !m_Section;
 }
 
 scc::as::Section *scc::as::Symbol::GetSection() const

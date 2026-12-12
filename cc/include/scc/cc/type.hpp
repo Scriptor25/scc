@@ -41,7 +41,7 @@ namespace scc::cc
         [[nodiscard]] bool IsArray() const;
         [[nodiscard]] bool IsFunction() const;
 
-        [[nodiscard]] virtual size_t GetBitWidth(Context &context) const = 0;
+        [[nodiscard]] virtual std::size_t GetBitWidth(Context &context) const = 0;
         [[nodiscard]] virtual const ir::Type *Generate(Builder &builder) const = 0;
 
         [[nodiscard]] virtual const Type *Decay(Context &context) const = 0;
@@ -53,7 +53,7 @@ namespace scc::cc
     {
         explicit VoidType();
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::VoidType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
@@ -79,14 +79,14 @@ namespace scc::cc
     {
         explicit IntegerType(IntegerKind kind);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::IntType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
 
         [[nodiscard]] bool IsSigned() const;
-        [[nodiscard]] size_t GetBitWidth() const;
-        [[nodiscard]] size_t GetRank() const;
+        [[nodiscard]] std::size_t GetBitWidth() const;
+        [[nodiscard]] std::size_t GetRank() const;
         [[nodiscard]] IntegerKind GetSwap() const;
 
         IntegerKind IKind;
@@ -103,13 +103,13 @@ namespace scc::cc
     {
         explicit FloatingPointType(FloatingPointKind kind);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::FloatType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
 
-        [[nodiscard]] size_t GetBitWidth() const;
-        [[nodiscard]] size_t GetRank() const;
+        [[nodiscard]] std::size_t GetBitWidth() const;
+        [[nodiscard]] std::size_t GetRank() const;
 
         FloatingPointKind FKind;
     };
@@ -129,7 +129,7 @@ namespace scc::cc
         explicit StructType(std::vector<StructElement> elements);
         explicit StructType(std::string name, std::vector<StructElement> elements);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::StructType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
@@ -152,7 +152,7 @@ namespace scc::cc
         explicit UnionType(std::vector<UnionElement> elements);
         explicit UnionType(std::string name, std::vector<UnionElement> elements);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::ArrayType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
@@ -175,7 +175,7 @@ namespace scc::cc
         explicit EnumType(std::vector<EnumElement> elements);
         explicit EnumType(std::string name, std::vector<EnumElement> elements);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::IntType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
@@ -191,7 +191,7 @@ namespace scc::cc
     {
         explicit PointerType(QualifiedType element);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::PointerType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
@@ -203,15 +203,15 @@ namespace scc::cc
     {
         explicit ArrayType(
             QualifiedType element,
-            size_t count);
+            std::size_t count);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::ArrayType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;
 
         QualifiedType Element;
-        size_t Count;
+        std::size_t Count;
     };
 
     struct FunctionType : Type
@@ -221,7 +221,7 @@ namespace scc::cc
             std::vector<QualifiedType> arguments,
             bool variadic);
 
-        [[nodiscard]] size_t GetBitWidth(Context &context) const override;
+        [[nodiscard]] std::size_t GetBitWidth(Context &context) const override;
         [[nodiscard]] const ir::FunctionType *Generate(Builder &builder) const override;
 
         [[nodiscard]] const Type *Decay(Context &context) const override;

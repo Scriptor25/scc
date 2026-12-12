@@ -83,7 +83,7 @@ size_t scc::ir::FunctionType::GetArgumentCount() const
     return m_Arguments.size();
 }
 
-const scc::ir::Type *scc::ir::FunctionType::GetArgument(const size_t index) const
+const scc::ir::Type *scc::ir::FunctionType::GetArgument(const std::size_t index) const
 {
     return m_Arguments[index];
 }

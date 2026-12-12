@@ -39,9 +39,10 @@ namespace scc
     enum class ConditionKind
     {
         Always,
+        Never,
+
         Equal,
         NotEqual,
-
         LessThan,
         LessEqual,
         GreaterThan,
@@ -204,6 +205,10 @@ namespace scc
         ValueExpression Select(ConditionExpression condition, ValueExpression then_value, std::uint64_t else_value);
         ValueExpression Select(ConditionExpression condition, std::uint64_t then_value, ValueExpression else_value);
         ValueExpression Select(ConditionExpression condition, std::uint64_t then_value, std::uint64_t else_value);
+        ValueExpression Select(bool condition, ValueExpression then_value, ValueExpression else_value);
+        ValueExpression Select(bool condition, ValueExpression then_value, std::uint64_t else_value);
+        ValueExpression Select(bool condition, std::uint64_t then_value, ValueExpression else_value);
+        ValueExpression Select(bool condition, std::uint64_t then_value, std::uint64_t else_value);
 
         ValueExpression BaseRegister(std::uint32_t operand_index);
         ValueExpression IndexRegister(std::uint32_t operand_index);
@@ -215,13 +220,38 @@ namespace scc
         ConditionExpression HasIndexRegister(std::uint32_t operand_index);
 
         ConditionExpression Always();
+        ConditionExpression Never();
 
         ConditionExpression Equal(ValueExpression lhs, ValueExpression rhs);
         ConditionExpression Equal(std::uint64_t lhs, ValueExpression rhs);
         ConditionExpression Equal(ValueExpression lhs, std::uint64_t rhs);
 
+        ConditionExpression NotEqual(ValueExpression lhs, ValueExpression rhs);
+        ConditionExpression NotEqual(std::uint64_t lhs, ValueExpression rhs);
+        ConditionExpression NotEqual(ValueExpression lhs, std::uint64_t rhs);
+
+        ConditionExpression LessThan(ValueExpression lhs, ValueExpression rhs);
+        ConditionExpression LessThan(std::uint64_t lhs, ValueExpression rhs);
+        ConditionExpression LessThan(ValueExpression lhs, std::uint64_t rhs);
+
+        ConditionExpression LessEqual(ValueExpression lhs, ValueExpression rhs);
+        ConditionExpression LessEqual(std::uint64_t lhs, ValueExpression rhs);
+        ConditionExpression LessEqual(ValueExpression lhs, std::uint64_t rhs);
+
+        ConditionExpression GreaterThan(ValueExpression lhs, ValueExpression rhs);
+        ConditionExpression GreaterThan(std::uint64_t lhs, ValueExpression rhs);
+        ConditionExpression GreaterThan(ValueExpression lhs, std::uint64_t rhs);
+
+        ConditionExpression GreaterEqual(ValueExpression lhs, ValueExpression rhs);
+        ConditionExpression GreaterEqual(std::uint64_t lhs, ValueExpression rhs);
+        ConditionExpression GreaterEqual(ValueExpression lhs, std::uint64_t rhs);
+
         ConditionExpression And(ConditionExpression lhs, ConditionExpression rhs);
+        ConditionExpression And(bool lhs, ConditionExpression rhs);
+        ConditionExpression And(ConditionExpression lhs, bool rhs);
         ConditionExpression Or(ConditionExpression lhs, ConditionExpression rhs);
+        ConditionExpression Or(bool lhs, ConditionExpression rhs);
+        ConditionExpression Or(ConditionExpression lhs, bool rhs);
         ConditionExpression Not(ConditionExpression condition);
 
         ConditionExpression FitsUnsigned(ValueExpression value, std::uint32_t bit_width);
@@ -322,14 +352,109 @@ namespace scc
             return Equal(std::move(lhs), rhs);
         }
 
+        inline ConditionExpression operator!=(ValueExpression lhs, ValueExpression rhs)
+        {
+            return NotEqual(std::move(lhs), std::move(rhs));
+        }
+
+        inline ConditionExpression operator!=(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return NotEqual(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator!=(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return NotEqual(std::move(lhs), rhs);
+        }
+
+        inline ConditionExpression operator<(ValueExpression lhs, ValueExpression rhs)
+        {
+            return LessThan(std::move(lhs), std::move(rhs));
+        }
+
+        inline ConditionExpression operator<(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return LessThan(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator<(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return LessThan(std::move(lhs), rhs);
+        }
+
+        inline ConditionExpression operator<=(ValueExpression lhs, ValueExpression rhs)
+        {
+            return LessEqual(std::move(lhs), std::move(rhs));
+        }
+
+        inline ConditionExpression operator<=(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return LessEqual(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator<=(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return LessEqual(std::move(lhs), rhs);
+        }
+
+        inline ConditionExpression operator>(ValueExpression lhs, ValueExpression rhs)
+        {
+            return GreaterThan(std::move(lhs), std::move(rhs));
+        }
+
+        inline ConditionExpression operator>(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return GreaterThan(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator>(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return GreaterThan(std::move(lhs), rhs);
+        }
+
+        inline ConditionExpression operator>=(ValueExpression lhs, ValueExpression rhs)
+        {
+            return GreaterEqual(std::move(lhs), std::move(rhs));
+        }
+
+        inline ConditionExpression operator>=(std::uint64_t lhs, ValueExpression rhs)
+        {
+            return GreaterEqual(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator>=(ValueExpression lhs, std::uint64_t rhs)
+        {
+            return GreaterEqual(std::move(lhs), rhs);
+        }
+
         inline ConditionExpression operator&&(ConditionExpression lhs, ConditionExpression rhs)
         {
             return And(std::move(lhs), std::move(rhs));
         }
 
+        inline ConditionExpression operator&&(bool lhs, ConditionExpression rhs)
+        {
+            return And(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator&&(ConditionExpression lhs, bool rhs)
+        {
+            return And(std::move(lhs), rhs);
+        }
+
         inline ConditionExpression operator||(ConditionExpression lhs, ConditionExpression rhs)
         {
             return Or(std::move(lhs), std::move(rhs));
+        }
+
+        inline ConditionExpression operator||(bool lhs, ConditionExpression rhs)
+        {
+            return Or(lhs, std::move(rhs));
+        }
+
+        inline ConditionExpression operator||(ConditionExpression lhs, bool rhs)
+        {
+            return Or(std::move(lhs), rhs);
         }
 
         inline ConditionExpression operator!(ConditionExpression condition)

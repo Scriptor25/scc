@@ -141,7 +141,7 @@ namespace scc::cc
         [[nodiscard]] toolkit::result<ExpressionNodePtr> ParseBinaryExpressionNode();
         [[nodiscard]] toolkit::result<ExpressionNodePtr> ParseBinaryExpressionNode(
             ExpressionNodePtr left,
-            size_t min_precedence);
+            std::size_t min_precedence);
         [[nodiscard]] toolkit::result<ExpressionNodePtr> ParseOperandExpressionNode();
         [[nodiscard]] toolkit::result<ExpressionNodePtr> ParsePrimaryExpressionNode();
 

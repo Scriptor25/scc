@@ -73,7 +73,7 @@ const scc::cc::StructType *scc::cc::Context::GetStructType(std::vector<StructEle
         if (type->Elements.size() != elements.size())
             continue;
 
-        size_t i;
+        std::size_t i;
         for (i = 0; i < type->Elements.size(); ++i)
             if (type->Elements[i] != elements[i])
                 break;
@@ -130,7 +130,7 @@ const scc::cc::UnionType *scc::cc::Context::GetUnionType(std::vector<UnionElemen
         if (type->Elements.size() != elements.size())
             continue;
 
-        size_t i;
+        std::size_t i;
         for (i = 0; i < type->Elements.size(); ++i)
             if (type->Elements[i] != elements[i])
                 break;
@@ -187,7 +187,7 @@ const scc::cc::EnumType *scc::cc::Context::GetEnumType(std::vector<EnumElement> 
         if (type->Elements.size() != elements.size())
             continue;
 
-        size_t i;
+        std::size_t i;
         for (i = 0; i < type->Elements.size(); ++i)
             if (type->Elements[i] != elements[i])
                 break;
@@ -251,7 +251,7 @@ const scc::cc::ArrayType *scc::cc::Context::GetArrayType(const QualifiedType ele
 
 const scc::cc::ArrayType *scc::cc::Context::GetArrayType(
     QualifiedType element,
-    size_t count)
+    std::size_t count)
 {
     for (const auto &type : m_ArrayTypes)
         if (type->Element == element && type->Count == count)
@@ -278,7 +278,7 @@ const scc::cc::FunctionType *scc::cc::Context::GetFunctionType(
         if (type->Arguments.size() != arguments.size())
             continue;
 
-        size_t i;
+        std::size_t i;
         for (i = 0; i < type->Arguments.size(); ++i)
             if (type->Arguments[i] != arguments[i])
                 break;

@@ -102,7 +102,7 @@ size_t scc::ir::ElementPointerInstruction::GetIndexCount() const
     return m_Indices.size();
 }
 
-scc::ir::Value *scc::ir::ElementPointerInstruction::GetIndex(const size_t index) const
+scc::ir::Value *scc::ir::ElementPointerInstruction::GetIndex(const std::size_t index) const
 {
     return m_Indices[index];
 }

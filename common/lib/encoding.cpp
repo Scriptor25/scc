@@ -66,6 +66,8 @@ bool scc::ConditionExpression::Evaluate(const EncodingInput &input) const
     {
     case ConditionKind::Always:
         return true;
+    case ConditionKind::Never:
+        return false;
     case ConditionKind::Equal:
         return Values[0].Evaluate(input) == Values[1].Evaluate(input);
     case ConditionKind::NotEqual:
@@ -463,6 +465,38 @@ scc::ValueExpression scc::encode::Select(
     };
 }
 
+scc::ValueExpression scc::encode::Select(
+    const bool condition,
+    ValueExpression then_value,
+    ValueExpression else_value)
+{
+    return condition ? std::move(then_value) : std::move(else_value);
+}
+
+scc::ValueExpression scc::encode::Select(
+    const bool condition,
+    ValueExpression then_value,
+    const std::uint64_t else_value)
+{
+    return condition ? std::move(then_value) : Constant(else_value);
+}
+
+scc::ValueExpression scc::encode::Select(
+    const bool condition,
+    const std::uint64_t then_value,
+    ValueExpression else_value)
+{
+    return condition ? Constant(then_value) : std::move(else_value);
+}
+
+scc::ValueExpression scc::encode::Select(
+    const bool condition,
+    const std::uint64_t then_value,
+    const std::uint64_t else_value)
+{
+    return condition ? Constant(then_value) : Constant(else_value);
+}
+
 scc::ValueExpression scc::encode::BaseRegister(const std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::BaseRegister);
@@ -501,6 +535,14 @@ scc::ConditionExpression scc::encode::Always()
     };
 }
 
+scc::ConditionExpression scc::encode::Never()
+{
+    return
+    {
+        .Kind = ConditionKind::Never,
+    };
+}
+
 scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, ValueExpression rhs)
 {
     return
@@ -528,6 +570,141 @@ scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, const std::uint
     };
 }
 
+scc::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::NotEqual,
+        .Values = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::NotEqual(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::NotEqual,
+        .Values = { Constant(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, const std::uint64_t rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::NotEqual,
+        .Values = { std::move(lhs), Constant(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::LessThan(ValueExpression lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::LessThan,
+        .Values = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::LessThan(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::LessThan,
+        .Values = { Constant(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::LessThan(ValueExpression lhs, const std::uint64_t rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::LessThan,
+        .Values = { std::move(lhs), Constant(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::LessEqual,
+        .Values = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::LessEqual(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::LessEqual,
+        .Values = { Constant(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, const std::uint64_t rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::LessEqual,
+        .Values = { std::move(lhs), Constant(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::GreaterThan,
+        .Values = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::GreaterThan(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::GreaterThan,
+        .Values = { Constant(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, const std::uint64_t rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::GreaterThan,
+        .Values = { std::move(lhs), Constant(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::GreaterEqual,
+        .Values = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::GreaterEqual(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::GreaterEqual,
+        .Values = { Constant(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, const std::uint64_t rhs)
+{
+    return
+    {
+        .Kind   = ConditionKind::GreaterEqual,
+        .Values = { std::move(lhs), Constant(rhs) },
+    };
+}
+
 scc::ConditionExpression scc::encode::And(ConditionExpression lhs, ConditionExpression rhs)
 {
     return
@@ -537,12 +714,48 @@ scc::ConditionExpression scc::encode::And(ConditionExpression lhs, ConditionExpr
     };
 }
 
+scc::ConditionExpression scc::encode::And(const bool lhs, ConditionExpression rhs)
+{
+    return
+    {
+        .Kind       = ConditionKind::And,
+        .Conditions = { lhs ? Always() : Never(), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::And(ConditionExpression lhs, const bool rhs)
+{
+    return
+    {
+        .Kind       = ConditionKind::And,
+        .Conditions = { std::move(lhs), rhs ? Always() : Never() },
+    };
+}
+
 scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, ConditionExpression rhs)
 {
     return
     {
         .Kind       = ConditionKind::Or,
         .Conditions = { std::move(lhs), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::Or(const bool lhs, ConditionExpression rhs)
+{
+    return
+    {
+        .Kind       = ConditionKind::Or,
+        .Conditions = { lhs ? Always() : Never(), std::move(rhs) },
+    };
+}
+
+scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, const bool rhs)
+{
+    return
+    {
+        .Kind       = ConditionKind::Or,
+        .Conditions = { std::move(lhs), rhs ? Always() : Never() },
     };
 }
 

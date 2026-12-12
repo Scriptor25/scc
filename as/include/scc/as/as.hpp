@@ -37,8 +37,8 @@ namespace scc::as
 
     struct FixupTableEntry
     {
-        std::size_t Offset;
         const Fragment *User;
+        std::size_t Offset;
     };
 
     using SymbolTable = std::unordered_map<const Symbol *, std::size_t>;

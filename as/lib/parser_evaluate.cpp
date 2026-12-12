@@ -208,9 +208,9 @@ static toolkit::result<scc::as::OperandPtr> directive_byte(
 
     const auto value = operands[0]->GetImmediate();
 
-    auto bytes = scc::ToBytes<1>(
-        value,
-        context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
+    auto bytes = scc::ToBytes < 1 > (
+                     value,
+                     context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
 
     context.S->Insert(std::make_unique<scc::as::Data>(bytes));
 
@@ -226,9 +226,9 @@ static toolkit::result<scc::as::OperandPtr> directive_word(
 
     const auto value = operands[0]->GetImmediate();
 
-    auto bytes = scc::ToBytes<2>(
-        value,
-        context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
+    auto bytes = scc::ToBytes < 2 > (
+                     value,
+                     context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
 
     context.S->Insert(std::make_unique<scc::as::Data>(bytes));
 
@@ -244,9 +244,9 @@ static toolkit::result<scc::as::OperandPtr> directive_dword(
 
     const auto value = operands[0]->GetImmediate();
 
-    auto bytes = scc::ToBytes<4>(
-        value,
-        context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
+    auto bytes = scc::ToBytes < 4 > (
+                     value,
+                     context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
 
     context.S->Insert(std::make_unique<scc::as::Data>(bytes));
 
@@ -262,9 +262,9 @@ static toolkit::result<scc::as::OperandPtr> directive_qword(
 
     const auto value = operands[0]->GetImmediate();
 
-    auto bytes = scc::ToBytes<8>(
-        value,
-        context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
+    auto bytes = scc::ToBytes < 8 > (
+                     value,
+                     context.Target.ISA.Endianness == scc::platform::TargetEndianness::LittleEndian);
 
     context.S->Insert(std::make_unique<scc::as::Data>(bytes));
 

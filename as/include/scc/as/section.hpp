@@ -38,7 +38,7 @@ namespace scc::as
                 return *this;
             }
 
-            size_t index;
+            std::size_t index;
             const std::vector<std::unique_ptr<Fragment>> &fragments;
         };
 
@@ -52,7 +52,7 @@ namespace scc::as
 
         [[nodiscard]] const std::string &GetName() const;
 
-        [[nodiscard]] size_t size() const;
+        [[nodiscard]] std::size_t size() const;
 
         Fragment &operator[](size_t index);
         [[nodiscard]] const Fragment &operator[](size_t index) const;

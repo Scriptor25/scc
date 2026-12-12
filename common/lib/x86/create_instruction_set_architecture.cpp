@@ -474,7 +474,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
         );
     }
 
-    const auto gp_register = [](std::uint8_t bit_width)
+    const auto gp_register = [](const std::uint8_t bit_width)
     {
         return OperandConstraint
         {
@@ -483,7 +483,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             .BitWidth = bit_width,
         };
     };
-    const auto memory = [](std::uint8_t bit_width)
+    const auto memory = [](const std::uint8_t bit_width)
     {
         return OperandConstraint
         {
@@ -491,13 +491,46 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             .BitWidth = bit_width,
         };
     };
-    const auto immediate = [](std::uint8_t bit_width)
+    const auto immediate = [](const std::uint8_t bit_width)
     {
         return OperandConstraint
         {
             .Kind     = OperandKind::Immediate,
             .BitWidth = bit_width,
         };
+    };
+
+    const auto rex = [](
+        auto &&w,
+        auto &&r,
+        auto &&x,
+        auto &&b)
+    {
+        using namespace scc::encode;
+
+        return 0x40
+               | (Select(w, 1, 0) << 3)
+               | (Select(r, 1, 0) << 2)
+               | (Select(x, 1, 0) << 1)
+               | (Select(b, 1, 0) << 0);
+    };
+
+    const auto rex_prefix = [&rex](
+        auto &&w,
+        auto &&r,
+        auto &&x,
+        auto &&b)
+    {
+        using namespace scc::encode;
+
+        return Choice(
+            {
+                {
+                    .Condition = w || r || x || b,
+                    .Nodes     = { Emit(8, rex(w, r, x, b)) },
+                },
+            }
+        );
     };
 
     for (const auto width : { 8, 16, 32, 64 })
@@ -561,9 +594,10 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
         );
 
         const auto modrm_0 = (mod_0 << 6) | ((Operand(1) & 0b111) << 3) | rm_0;
+        const auto modrm_imm_0 = (mod_0 << 6) | rm_0;
 
         const auto scale_code_0 = Select(
-            scale_0 == 1,
+            scale_0 <= 1,
             0b00,
             Select(
                 scale_0 == 2,
@@ -631,7 +665,7 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
         const auto modrm_1 = (mod_1 << 6) | ((Operand(0) & 0b111) << 3) | rm_1;
 
         const auto scale_code_1 = Select(
-            scale_1 == 1,
+            scale_1 <= 1,
             0b00,
             Select(
                 scale_1 == 2,
@@ -724,6 +758,15 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
         {
             auto encoding = operand_prefix;
 
+            encoding.push_back(
+                rex_prefix(
+                    width == 64,
+                    Operand(1) >= 8,
+                    false,
+                    Operand(0) >= 8
+                )
+            );
+
             encoding.push_back(Emit(8, width == 8 ? 0x88 : 0x89));
             encoding.push_back(Emit(8, 0xC0 | (((Operand(1) & 0b111) << 3) | (Operand(0) & 0b111))));
 
@@ -739,9 +782,45 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
         // reg -> mem
         {
             auto encoding = operand_prefix;
-            encoding.push_back(Emit(8, width == 8 ? 0x8A : 0x8B));
+
+            encoding.push_back(
+                rex_prefix(
+                    width == 64,
+                    Operand(1) >= 8,
+                    has_index_0 && index_0 >= 8,
+                    has_base_0 && base_0 >= 8
+                )
+            );
+
+            encoding.push_back(Emit(8, width == 8 ? 0x88 : 0x89));
             encoding.push_back(Emit(8, modrm_0));
             encoding.push_back(memory_tail_0);
+
+            forms.push_back(
+                {
+                    .Name     = Mnemonic::X86_MOV,
+                    .Operands = { mem, reg },
+                    .Encoding = Sequence(std::move(encoding)),
+                }
+            );
+        }
+
+        // mem -> reg
+        {
+            auto encoding = operand_prefix;
+
+            encoding.push_back(
+                rex_prefix(
+                    width == 64,
+                    Operand(0) >= 8,
+                    has_index_1 && index_1 >= 8,
+                    has_base_1 && base_1 >= 8
+                )
+            );
+
+            encoding.push_back(Emit(8, width == 8 ? 0x8A : 0x8B));
+            encoding.push_back(Emit(8, modrm_1));
+            encoding.push_back(memory_tail_1);
 
             forms.push_back(
                 {
@@ -752,18 +831,82 @@ toolkit::result<scc::platform::InstructionSetArchitecture> scc::platform::x86::C
             );
         }
 
-        // mem -> reg
+        // TODO: make `imm -> reg` conditional instead of one or the other
+
+        // imm -> reg
+        if (width != 64 || options.BitWidth != 64)
         {
             auto encoding = operand_prefix;
 
-            encoding.push_back(Emit(8, width == 8 ? 0x88 : 0x89));
-            encoding.push_back(Emit(8, modrm_1));
-            encoding.push_back(memory_tail_1);
+            encoding.push_back(
+                rex_prefix(
+                    width == 64,
+                    false,
+                    false,
+                    Operand(0) >= 8
+                )
+            );
+
+            encoding.push_back(Emit(8, width == 8 ? 0xC6 : 0xC7));
+            encoding.push_back(Emit(8, 0xC0 | (Operand(0) & 0b111)));
+            encoding.push_back(Emit(width == 8 ? 8 : width == 16 ? 16 : 32, Operand(1)));
 
             forms.push_back(
                 {
                     .Name     = Mnemonic::X86_MOV,
-                    .Operands = { mem, reg },
+                    .Operands = { reg, imm },
+                    .Encoding = Sequence(std::move(encoding)),
+                }
+            );
+        }
+        // imm64 -> reg64
+        else
+        {
+            auto encoding = operand_prefix;
+
+            encoding.push_back(
+                rex_prefix(
+                    true,
+                    false,
+                    false,
+                    Operand(0) >= 8
+                )
+            );
+
+            encoding.push_back(Emit(8, 0xB8 | (Operand(0) & 0b111)));
+            encoding.push_back(Emit(64, Operand(1)));
+
+            forms.push_back(
+                {
+                    .Name     = Mnemonic::X86_MOV,
+                    .Operands = { reg, imm },
+                    .Encoding = Sequence(std::move(encoding)),
+                }
+            );
+        }
+
+        // imm -> mem
+        {
+            auto encoding = operand_prefix;
+
+            encoding.push_back(
+                rex_prefix(
+                    width == 64,
+                    false,
+                    has_index_0 && index_0 >= 8,
+                    has_base_0 && base_0 >= 8
+                )
+            );
+
+            encoding.push_back(Emit(8, width == 8 ? 0xC6 : 0xC7));
+            encoding.push_back(Emit(8, modrm_imm_0));
+            encoding.push_back(memory_tail_0);
+            encoding.push_back(Emit(width == 8 ? 8 : width == 16 ? 16 : 32, Operand(1)));
+
+            forms.push_back(
+                {
+                    .Name     = Mnemonic::X86_MOV,
+                    .Operands = { mem, imm },
                     .Encoding = Sequence(std::move(encoding)),
                 }
             );

@@ -22,7 +22,11 @@ bool scc::as::RegisterOperand::Matches(const platform::OperandConstraint &constr
            && constraint.BitWidth == view.BitWidth;
 }
 
-scc::EncodingInput::Operand scc::as::RegisterOperand::Generate() const
+scc::EncodingInput::Operand scc::as::RegisterOperand::Generate(
+    const Fragment *,
+    std::size_t,
+    SymbolTable &,
+    FixupTable &) const
 {
     const auto &view = m_Platform.ISA.RegisterViews.at(m_Register);
 

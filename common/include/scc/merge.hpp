@@ -22,7 +22,7 @@ namespace scc
     template<toolkit::vector_type V>
     V &merge(V &dst, V &&src)
     {
-        for (auto &&entry : std::forward<V>(src))
+        for (auto &&entry : std::forward < V > (src))
             dst.push_back(entry);
 
         return dst;

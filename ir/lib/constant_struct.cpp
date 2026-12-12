@@ -97,7 +97,7 @@ size_t scc::ir::ConstantStruct::GetElementCount() const
     return m_Elements.size();
 }
 
-scc::ir::Constant *scc::ir::ConstantStruct::GetElement(const size_t index) const
+scc::ir::Constant *scc::ir::ConstantStruct::GetElement(const std::size_t index) const
 {
     AssertInBounds(index, m_Elements.size());
 

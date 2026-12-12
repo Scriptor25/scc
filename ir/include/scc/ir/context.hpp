@@ -77,7 +77,7 @@ namespace scc::ir
         template<std::derived_from<Type> T, typename... Args>
         const T *Get(Args &&... args)
         {
-            auto type = std::make_unique<T>(*this, std::forward<Args>(args)...);
+            auto type = std::make_unique < T > (*this, std::forward<Args>(args)...);
             auto *ptr = type.get();
 
             for (const auto &entry : m_Types)
@@ -92,7 +92,7 @@ namespace scc::ir
         template<std::derived_from<Constant> T, typename... Args>
         T *Get(Args &&... args)
         {
-            auto constant = std::make_unique<T>(std::forward<Args>(args)...);
+            auto constant = std::make_unique < T > (std::forward<Args>(args)...);
             auto *ptr = constant.get();
 
             for (const auto &entry : m_Constants)

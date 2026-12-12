@@ -26,7 +26,7 @@ namespace scc::ir
         void ReplaceWith(Value *with);
 
         bool IsUsed() const;
-        size_t GetUseCount() const;
+        std::size_t GetUseCount() const;
 
         bool IsPromotable() const;
 

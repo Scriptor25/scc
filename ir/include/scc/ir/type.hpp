@@ -27,8 +27,8 @@ namespace scc::ir
         virtual ~Type() = default;
 
         [[nodiscard]] virtual bool Compare(Type *) const = 0;
-        [[nodiscard]] virtual size_t GetSize() const = 0;
-        [[nodiscard]] virtual size_t GetAlign() const = 0;
+        [[nodiscard]] virtual std::size_t GetSize() const = 0;
+        [[nodiscard]] virtual std::size_t GetAlign() const = 0;
         [[nodiscard]] virtual bool IsElement() const = 0;
 
         virtual std::ostream &Print(std::ostream &stream) const = 0;
@@ -38,7 +38,7 @@ namespace scc::ir
 
         [[nodiscard]] virtual const Type *GetElement() const;
 
-        [[nodiscard]] virtual size_t GetElementCount() const;
+        [[nodiscard]] virtual std::size_t GetElementCount() const;
         [[nodiscard]] virtual const Type *GetElement(size_t index) const;
 
     protected:
@@ -52,8 +52,8 @@ namespace scc::ir
         explicit VoidType(Context &context);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
@@ -62,37 +62,37 @@ namespace scc::ir
     class IntType : public Type
     {
     public:
-        explicit IntType(Context &context, size_t bit_width);
+        explicit IntType(Context &context, std::size_t bit_width);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
-        [[nodiscard]] size_t GetBitWidth() const;
+        [[nodiscard]] std::size_t GetBitWidth() const;
 
     private:
-        size_t m_BitWidth;
+        std::size_t m_BitWidth;
     };
 
     class FloatType : public Type
     {
     public:
-        explicit FloatType(Context &context, size_t bit_width);
+        explicit FloatType(Context &context, std::size_t bit_width);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
-        [[nodiscard]] size_t GetBitWidth() const;
+        [[nodiscard]] std::size_t GetBitWidth() const;
 
     private:
-        size_t m_BitWidth;
+        std::size_t m_BitWidth;
     };
 
     class PointerType : public Type
@@ -101,8 +101,8 @@ namespace scc::ir
         explicit PointerType(Context &context);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
@@ -111,45 +111,45 @@ namespace scc::ir
     class ArrayType : public Type
     {
     public:
-        explicit ArrayType(Context &context, const Type *element, size_t element_count);
+        explicit ArrayType(Context &context, const Type *element, std::size_t element_count);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
         [[nodiscard]] const Type *GetElement() const override;
 
-        [[nodiscard]] size_t GetElementCount() const override;
+        [[nodiscard]] std::size_t GetElementCount() const override;
         [[nodiscard]] const Type *GetElement(size_t index) const override;
 
     private:
         const Type *m_Element;
-        size_t m_ElementCount;
+        std::size_t m_ElementCount;
     };
 
     class VectorType : public Type
     {
     public:
-        explicit VectorType(Context &context, const Type *element, size_t element_count);
+        explicit VectorType(Context &context, const Type *element, std::size_t element_count);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
         [[nodiscard]] const Type *GetElement() const override;
 
-        [[nodiscard]] size_t GetElementCount() const override;
+        [[nodiscard]] std::size_t GetElementCount() const override;
         [[nodiscard]] const Type *GetElement(size_t index) const override;
 
     private:
         const Type *m_Element;
-        size_t m_ElementCount;
+        std::size_t m_ElementCount;
     };
 
     class StructType : public Type
@@ -158,13 +158,13 @@ namespace scc::ir
         explicit StructType(Context &context, std::vector<const Type *> elements);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
-        [[nodiscard]] size_t GetElementCount() const override;
+        [[nodiscard]] std::size_t GetElementCount() const override;
         [[nodiscard]] const Type *GetElement(size_t index) const override;
 
         [[nodiscard]] std::vector<const Type *>::const_iterator begin() const;
@@ -184,15 +184,15 @@ namespace scc::ir
             bool variadic);
 
         [[nodiscard]] bool Compare(Type *type) const override;
-        [[nodiscard]] size_t GetSize() const override;
-        [[nodiscard]] size_t GetAlign() const override;
+        [[nodiscard]] std::size_t GetSize() const override;
+        [[nodiscard]] std::size_t GetAlign() const override;
         [[nodiscard]] bool IsElement() const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
         [[nodiscard]] const Type *GetResult() const;
 
-        [[nodiscard]] size_t GetArgumentCount() const;
+        [[nodiscard]] std::size_t GetArgumentCount() const;
         [[nodiscard]] const Type *GetArgument(size_t index) const;
 
         [[nodiscard]] std::vector<const Type *>::const_iterator begin() const;

@@ -47,7 +47,7 @@ namespace scc::ir
 
         [[nodiscard]] Function *GetFunction() const;
 
-        [[nodiscard]] size_t GetInstructionCount() const;
+        [[nodiscard]] std::size_t GetInstructionCount() const;
         [[nodiscard]] Instruction *GetInstruction(size_t index) const;
 
         Instruction *Insert(std::unique_ptr<Instruction> instruction);

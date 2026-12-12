@@ -4,7 +4,7 @@
 #include <scc/assert.hpp>
 #include <scc/platform.hpp>
 
-scc::ir::VectorType::VectorType(Context &context, const Type *element, size_t element_count)
+scc::ir::VectorType::VectorType(Context &context, const Type *element, std::size_t element_count)
     : Type(context, Kind::Vector),
       m_Element(element),
       m_ElementCount(element_count)
@@ -51,7 +51,7 @@ size_t scc::ir::VectorType::GetElementCount() const
     return m_ElementCount;
 }
 
-const scc::ir::Type *scc::ir::VectorType::GetElement(const size_t index) const
+const scc::ir::Type *scc::ir::VectorType::GetElement(const std::size_t index) const
 {
     AssertInBounds(index, m_ElementCount);
 

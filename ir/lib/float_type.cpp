@@ -3,7 +3,7 @@
 
 #include <scc/platform.hpp>
 
-scc::ir::FloatType::FloatType(Context &context, const size_t bit_width)
+scc::ir::FloatType::FloatType(Context &context, const std::size_t bit_width)
     : Type(context, Kind::Float),
       m_BitWidth(bit_width)
 {

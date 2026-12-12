@@ -25,7 +25,7 @@ scc::as::Symbol *scc::as::Module::CreateSymbol(std::string name)
     return m_Symbols.back().get();
 }
 
-scc::as::Symbol *scc::as::Module::CreateSymbol(Section &section, const size_t index, std::string name)
+scc::as::Symbol *scc::as::Module::CreateSymbol(Section &section, const std::size_t index, std::string name)
 {
     m_Symbols.push_back(std::make_unique<Symbol>(section, index, std::move(name)));
 
@@ -50,7 +50,7 @@ scc::as::Symbol *scc::as::Module::GetSymbol(const std::string &name) const
     return {};
 }
 
-std::vector<scc::as::Symbol *> scc::as::Module::GetSymbols(const Section &section, const size_t index) const
+std::vector<scc::as::Symbol *> scc::as::Module::GetSymbols(const Section &section, const std::size_t index) const
 {
     std::vector<Symbol *> symbols;
 
@@ -119,7 +119,7 @@ void scc::as::Module::Encode(std::vector<uint8_t> &buffer) const
                 const auto entries = std::move(it->second);
                 fixup_table.erase(it);
 
-                for (const auto &[offset, user] : entries)
+                for (const auto &[user, offset] : entries)
                     user->Encode(buffer, symbol_table, fixup_table, offset);
             }
 

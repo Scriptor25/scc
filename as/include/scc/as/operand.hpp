@@ -24,7 +24,11 @@ namespace scc::as
         [[nodiscard]] virtual Immediate GetImmediate() const;
 
         [[nodiscard]] virtual bool Matches(const platform::OperandConstraint &constraint) const = 0;
-        [[nodiscard]] virtual EncodingInput::Operand Generate() const = 0;
+        [[nodiscard]] virtual EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const = 0;
 
         virtual std::ostream &Print(std::ostream &stream) const = 0;
 
@@ -52,7 +56,11 @@ namespace scc::as
         [[nodiscard]] Immediate GetImmediate() const override;
 
         [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
-        [[nodiscard]] EncodingInput::Operand Generate() const override;
+        [[nodiscard]] EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -68,7 +76,11 @@ namespace scc::as
         explicit StringOperand(const Platform &platform, std::string value);
 
         [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
-        [[nodiscard]] EncodingInput::Operand Generate() const override;
+        [[nodiscard]] EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -86,7 +98,11 @@ namespace scc::as
         [[nodiscard]] Immediate GetImmediate() const override;
 
         [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
-        [[nodiscard]] EncodingInput::Operand Generate() const override;
+        [[nodiscard]] EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -102,7 +118,11 @@ namespace scc::as
         explicit RegisterOperand(const Platform &platform, Register register_);
 
         [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
-        [[nodiscard]] EncodingInput::Operand Generate() const override;
+        [[nodiscard]] EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -127,7 +147,11 @@ namespace scc::as
             uint8_t scale);
 
         [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
-        [[nodiscard]] EncodingInput::Operand Generate() const override;
+        [[nodiscard]] EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 
@@ -154,7 +178,11 @@ namespace scc::as
         explicit SymbolOperand(const Platform &platform, Symbol *symbol);
 
         [[nodiscard]] bool Matches(const platform::OperandConstraint &constraint) const override;
-        [[nodiscard]] EncodingInput::Operand Generate() const override;
+        [[nodiscard]] EncodingInput::Operand Generate(
+            const Fragment *user,
+            std::size_t offset,
+            SymbolTable &symbol_table,
+            FixupTable &fixup_table) const override;
 
         std::ostream &Print(std::ostream &stream) const override;
 

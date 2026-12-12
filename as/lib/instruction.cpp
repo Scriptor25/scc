@@ -104,9 +104,6 @@ void scc::as::Instruction::Encode(
     SymbolTable &symbol_table,
     FixupTable &fixup_table) const
 {
-    (void) symbol_table;
-    (void) fixup_table;
-
     const auto *mnemonic = m_Platform.ISA.FindMnemonic(m_Mnemonic);
     Assert(mnemonic, "mnemonic must not be null");
 
@@ -128,7 +125,11 @@ void scc::as::Instruction::Encode(
 
         std::vector<EncodingInput::Operand> operands(m_Operands.size());
         for (std::size_t j{}; j < m_Operands.size(); ++j)
-            operands[j] = m_Operands[j]->Generate();
+            operands[j] = m_Operands[j]->Generate(
+                this,
+                buffer.size(),
+                symbol_table,
+                fixup_table);
 
         const EncodingInput input
         {
@@ -136,7 +137,7 @@ void scc::as::Instruction::Encode(
         };
 
         form.Encoding.Evaluate(input, buffer);
-        break;
+        return;
     }
 
     Print(std::cerr << "TODO: encode ") << std::endl;
@@ -148,12 +149,41 @@ void scc::as::Instruction::Encode(
     FixupTable &fixup_table,
     const std::size_t offset) const
 {
-    (void) buffer;
-    (void) symbol_table;
-    (void) fixup_table;
-
     const auto *mnemonic = m_Platform.ISA.FindMnemonic(m_Mnemonic);
     Assert(mnemonic, "mnemonic must not be null");
+
+    for (const auto &form : m_Platform.ISA.Forms)
+    {
+        if (form.Name != m_Mnemonic)
+            continue;
+
+        if (m_Operands.size() != form.Operands.size())
+            continue;
+
+        std::size_t i{};
+        for (; i < m_Operands.size(); ++i)
+            if (!m_Operands[i]->Matches(form.Operands[i]))
+                break;
+
+        if (i < m_Operands.size())
+            continue;
+
+        std::vector<EncodingInput::Operand> operands(m_Operands.size());
+        for (std::size_t j{}; j < m_Operands.size(); ++j)
+            operands[j] = m_Operands[j]->Generate(
+                this,
+                buffer.size(),
+                symbol_table,
+                fixup_table);
+
+        const EncodingInput input
+        {
+            .Operands = std::move(operands),
+        };
+
+        form.Encoding.Evaluate(input, buffer, offset);
+        return;
+    }
 
     Print(std::cerr << "TODO: encode ") << " at " << offset << std::endl;
 }

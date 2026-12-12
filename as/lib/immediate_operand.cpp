@@ -16,7 +16,11 @@ bool scc::as::ImmediateOperand::Matches(const platform::OperandConstraint &const
     return constraint.Kind == platform::OperandKind::Immediate;
 }
 
-scc::EncodingInput::Operand scc::as::ImmediateOperand::Generate() const
+scc::EncodingInput::Operand scc::as::ImmediateOperand::Generate(
+    const Fragment *user,
+    std::size_t offset,
+    SymbolTable &symbol_table,
+    FixupTable &fixup_table) const
 {
     return
     {

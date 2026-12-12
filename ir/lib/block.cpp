@@ -117,7 +117,7 @@ size_t scc::ir::Block::GetInstructionCount() const
     return m_Instructions.size();
 }
 
-scc::ir::Instruction *scc::ir::Block::GetInstruction(const size_t index) const
+scc::ir::Instruction *scc::ir::Block::GetInstruction(const std::size_t index) const
 {
     AssertInBounds(index, m_Instructions.size());
 

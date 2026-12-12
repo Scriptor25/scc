@@ -15,7 +15,7 @@ namespace scc::cc
 {
     struct Frame
     {
-        size_t Depth;
+        std::size_t Depth;
 
         ir::Block *Head;
         ir::Block *Tail;

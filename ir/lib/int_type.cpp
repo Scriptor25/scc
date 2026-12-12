@@ -3,7 +3,7 @@
 
 #include <scc/platform.hpp>
 
-scc::ir::IntType::IntType(Context &context, const size_t bit_width)
+scc::ir::IntType::IntType(Context &context, const std::size_t bit_width)
     : Type(context, Kind::Int),
       m_BitWidth(bit_width)
 {

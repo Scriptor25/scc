@@ -10,18 +10,19 @@ namespace scc::as
     {
     public:
         explicit Symbol(std::string name = {});
-        explicit Symbol(Section &section, size_t index, std::string name = {});
+        explicit Symbol(Section &section, std::size_t index, std::string name = {});
 
         void SetName(std::string name);
-        void SetLocation(Section &section, size_t index);
+        void SetLocation(Section &section, std::size_t index);
         void SetAddress(size_t address);
 
         [[nodiscard]] const std::string &GetName() const;
 
         [[nodiscard]] bool IsResolved() const;
+        [[nodiscard]] bool IsImmediate() const;
 
         [[nodiscard]] Section *GetSection() const;
-        [[nodiscard]] size_t GetIndex() const;
+        [[nodiscard]] std::size_t GetIndex() const;
 
         [[nodiscard]] Fragment *GetFragment() const;
 
@@ -35,7 +36,7 @@ namespace scc::as
 
         bool m_Resolved;
         Section *m_Section;
-        size_t m_Index;
+        std::size_t m_Index;
 
         bool m_Extern;
     };

@@ -17,12 +17,12 @@ namespace scc
             throw std::runtime_error(std::format(std::move(fmt), std::forward<A>(args)...));
     }
 
-    [[noreturn]] inline void ErrorOutOfBounds(size_t index, size_t count)
+    [[noreturn]] inline void ErrorOutOfBounds(size_t index, std::size_t count)
     {
         Error("index {} out of bounds [{};{})", index, 0, count);
     }
 
-    inline void AssertInBounds(size_t index, size_t count)
+    inline void AssertInBounds(size_t index, std::size_t count)
     {
         Assert(index < count, "index {} out of bounds [{};{})", index, 0, count);
     }

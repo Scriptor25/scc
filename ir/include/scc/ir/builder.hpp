@@ -309,7 +309,7 @@ namespace scc::ir
         {
             Assert(m_InsertBlock, "insert block must not be null");
 
-            auto instruction = std::make_unique<T>(std::forward<Args>(args)...);
+            auto instruction = std::make_unique < T > (std::forward<Args>(args)...);
             auto *ptr = instruction.get();
 
             if (m_InsertPoint)

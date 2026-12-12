@@ -13,7 +13,11 @@ bool scc::as::SymbolOperand::Matches(const platform::OperandConstraint &constrai
     return constraint.Kind == platform::OperandKind::Memory;
 }
 
-scc::EncodingInput::Operand scc::as::SymbolOperand::Generate() const
+scc::EncodingInput::Operand scc::as::SymbolOperand::Generate(
+    const Fragment *user,
+    std::size_t offset,
+    SymbolTable &symbol_table,
+    FixupTable &fixup_table) const
 {
     // TODO: get ip register for platform
     // TODO: use ip register as base register

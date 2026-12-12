@@ -90,7 +90,7 @@ namespace scc::ir
         [[nodiscard]] const std::string &GetName() const;
 
         [[nodiscard]] virtual bool IsTerminator() const;
-        [[nodiscard]] virtual size_t GetSuccessorCount() const;
+        [[nodiscard]] virtual std::size_t GetSuccessorCount() const;
         [[nodiscard]] virtual Block *GetSuccessor(size_t index) const;
 
     protected:
@@ -225,7 +225,7 @@ namespace scc::ir
         std::ostream &PrintAssembly(std::ostream &stream, LoweringContext &context) const override;
 
         bool IsTerminator() const override;
-        size_t GetSuccessorCount() const override;
+        std::size_t GetSuccessorCount() const override;
         Block *GetSuccessor(size_t index) const override;
 
         [[nodiscard]] Block *GetDestination() const;
@@ -253,7 +253,7 @@ namespace scc::ir
         std::ostream &PrintAssembly(std::ostream &stream, LoweringContext &context) const override;
 
         bool IsTerminator() const override;
-        size_t GetSuccessorCount() const override;
+        std::size_t GetSuccessorCount() const override;
         Block *GetSuccessor(size_t index) const override;
 
         [[nodiscard]] Value *GetCondition() const;
@@ -309,7 +309,7 @@ namespace scc::ir
 
         std::ostream &PrintAssembly(std::ostream &stream, LoweringContext &context) const override;
 
-        [[nodiscard]] size_t GetNodeCount() const;
+        [[nodiscard]] std::size_t GetNodeCount() const;
         std::pair<Block *, Value *> &GetNode(size_t index);
         [[nodiscard]] const std::pair<Block *, Value *> &GetNode(size_t index) const;
 
@@ -417,7 +417,7 @@ namespace scc::ir
 
         [[nodiscard]] const Type *GetElementType() const;
         [[nodiscard]] Value *GetPointer() const;
-        [[nodiscard]] size_t GetIndexCount() const;
+        [[nodiscard]] std::size_t GetIndexCount() const;
         [[nodiscard]] Value *GetIndex(size_t index) const;
 
         [[nodiscard]] bool IsZeroOffset() const;

@@ -18,11 +18,29 @@ bool scc::as::SymbolAddressOperand::Matches(const platform::OperandConstraint &c
     return constraint.Kind == platform::OperandKind::Immediate;
 }
 
-scc::EncodingInput::Operand scc::as::SymbolAddressOperand::Generate() const
+scc::EncodingInput::Operand scc::as::SymbolAddressOperand::Generate(
+    const Fragment *user,
+    const std::size_t offset,
+    SymbolTable &symbol_table,
+    FixupTable &fixup_table) const
 {
+    std::uint64_t address;
+    if (const auto it = symbol_table.find(m_Symbol); it != symbol_table.end())
+        address = it->second;
+    else if (m_Symbol->IsImmediate())
+    {
+        address = m_Symbol->GetAddress();
+        symbol_table.insert({ m_Symbol, address });
+    }
+    else
+    {
+        address = {};
+        fixup_table[m_Symbol].push_back({ .User = user, .Offset = offset });
+    }
+
     return
     {
-        .Value      = m_Symbol->GetAddress(),
+        .Value      = address,
         .Properties = {},
     };
 }

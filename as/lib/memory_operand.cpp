@@ -32,7 +32,11 @@ bool scc::as::MemoryOperand::Matches(const platform::OperandConstraint &constrai
     return constraint.Kind == platform::OperandKind::Memory;
 }
 
-scc::EncodingInput::Operand scc::as::MemoryOperand::Generate() const
+scc::EncodingInput::Operand scc::as::MemoryOperand::Generate(
+    const Fragment *user,
+    std::size_t offset,
+    SymbolTable &symbol_table,
+    FixupTable &fixup_table) const
 {
     std::uint64_t base_register;
     if (m_BaseRegister)

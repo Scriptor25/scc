@@ -109,12 +109,12 @@ size_t scc::ir::PhiInstruction::GetNodeCount() const
     return m_Nodes.size();
 }
 
-std::pair<scc::ir::Block *, scc::ir::Value *> &scc::ir::PhiInstruction::GetNode(const size_t index)
+std::pair<scc::ir::Block *, scc::ir::Value *> &scc::ir::PhiInstruction::GetNode(const std::size_t index)
 {
     return m_Nodes[index];
 }
 
-const std::pair<scc::ir::Block *, scc::ir::Value *> &scc::ir::PhiInstruction::GetNode(const size_t index) const
+const std::pair<scc::ir::Block *, scc::ir::Value *> &scc::ir::PhiInstruction::GetNode(const std::size_t index) const
 {
     return m_Nodes[index];
 }

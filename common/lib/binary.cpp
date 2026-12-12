@@ -26,8 +26,8 @@ std::string to_hex_string(uint64_t value, const uint8_t digits)
 
 void scc::PrintBinary(std::ostream &stream, const std::span<const uint8_t> buffer)
 {
-    static constexpr size_t block = 8;
-    static constexpr size_t stride = 4 * block;
+    static constexpr std::size_t block = 8;
+    static constexpr std::size_t stride = 4 * block;
 
     for (size_t i = 0; i < buffer.size(); i += stride)
     {
@@ -57,7 +57,7 @@ void scc::PrintBinary(std::ostream &stream, const std::span<const uint8_t> buffe
             const auto offset = i + j;
             const auto value = offset < buffer.size() ? buffer[offset] : uint8_t{};
 
-            stream << (value < 0x20 ? '.' : static_cast<char>(value));
+            stream << (std::isprint(value) ? static_cast<char>(value) : '.');
         }
 
         stream << '\n';

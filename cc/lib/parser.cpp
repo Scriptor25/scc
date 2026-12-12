@@ -452,12 +452,12 @@ toolkit::result<scc::cc::ExpressionNodePtr> scc::cc::Parser::ParseBinaryExpressi
 
 toolkit::result<scc::cc::ExpressionNodePtr> scc::cc::Parser::ParseBinaryExpressionNode(
     ExpressionNodePtr left,
-    size_t min_precedence)
+    std::size_t min_precedence)
 {
     struct OperatorDefinition
     {
         bool RightAssociate;
-        size_t Precedence;
+        std::size_t Precedence;
         BinaryOperator Operator = BinaryOperator::Special;
     };
 

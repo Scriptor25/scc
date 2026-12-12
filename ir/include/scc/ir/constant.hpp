@@ -71,7 +71,7 @@ namespace scc::ir
 
         [[nodiscard]] bool Compare(Constant *value) const override;
 
-        [[nodiscard]] size_t GetElementCount() const;
+        [[nodiscard]] std::size_t GetElementCount() const;
         [[nodiscard]] Constant *GetElement(size_t index) const;
 
     private:
@@ -94,7 +94,7 @@ namespace scc::ir
 
         [[nodiscard]] bool Compare(Constant *value) const override;
 
-        [[nodiscard]] size_t GetElementCount() const;
+        [[nodiscard]] std::size_t GetElementCount() const;
         [[nodiscard]] Constant *GetElement(size_t index) const;
 
     private:
@@ -117,7 +117,7 @@ namespace scc::ir
 
         [[nodiscard]] bool Compare(Constant *value) const override;
 
-        [[nodiscard]] size_t GetElementCount() const;
+        [[nodiscard]] std::size_t GetElementCount() const;
         [[nodiscard]] Constant *GetElement(size_t index) const;
 
     private:

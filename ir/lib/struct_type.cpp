@@ -28,8 +28,8 @@ bool scc::ir::StructType::Compare(Type *type) const
 
 size_t scc::ir::StructType::GetSize() const
 {
-    size_t offset = 0;
-    size_t align = 1;
+    std::size_t offset = 0;
+    std::size_t align = 1;
 
     for (const auto *element : m_Elements)
     {
@@ -47,7 +47,7 @@ size_t scc::ir::StructType::GetSize() const
 
 size_t scc::ir::StructType::GetAlign() const
 {
-    size_t align = 1;
+    std::size_t align = 1;
 
     for (const auto *element : m_Elements)
         align = std::max(align, element->GetAlign());
@@ -80,7 +80,7 @@ size_t scc::ir::StructType::GetElementCount() const
     return m_Elements.size();
 }
 
-const scc::ir::Type *scc::ir::StructType::GetElement(const size_t index) const
+const scc::ir::Type *scc::ir::StructType::GetElement(const std::size_t index) const
 {
     return m_Elements[index];
 }

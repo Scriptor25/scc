@@ -2,7 +2,7 @@
 
 #include <scc/assert.hpp>
 
-scc::ir::ArrayType::ArrayType(Context &context, const Type *element, const size_t element_count)
+scc::ir::ArrayType::ArrayType(Context &context, const Type *element, const std::size_t element_count)
     : Type(context, Kind::Array),
       m_Element(element),
       m_ElementCount(element_count)
@@ -52,7 +52,7 @@ size_t scc::ir::ArrayType::GetElementCount() const
     return m_ElementCount;
 }
 
-const scc::ir::Type *scc::ir::ArrayType::GetElement(const size_t index) const
+const scc::ir::Type *scc::ir::ArrayType::GetElement(const std::size_t index) const
 {
     AssertInBounds(index, m_ElementCount);
 
