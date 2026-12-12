@@ -101,30 +101,37 @@ void scc::as::Module::Encode(std::vector<uint8_t> &buffer) const
     SymbolTable symbol_table;
     FixupTable fixup_table;
 
-    for (auto &section : m_Sections)
-        for (size_t i = 0; i < section->size(); ++i)
+    auto resolve_symbols = [this, &buffer, &symbol_table, &fixup_table](const Section &section, const std::size_t index)
+    {
+        const auto address = buffer.size();
+
+        for (const auto *symbol : GetSymbols(section, index))
         {
-            auto &fragment = (*section)[i];
+            symbol_table[symbol] = address;
 
-            const auto address = buffer.size();
+            auto it = fixup_table.find(symbol);
+            if (it == fixup_table.end())
+                continue;
 
-            for (auto symbols = GetSymbols(*section, i); const auto *symbol : symbols)
-            {
-                symbol_table[symbol] = address;
+            const auto entries = std::move(it->second);
+            fixup_table.erase(it);
 
-                auto it = fixup_table.find(symbol);
-                if (it == fixup_table.end())
-                    continue;
-
-                const auto entries = std::move(it->second);
-                fixup_table.erase(it);
-
-                for (const auto &[user, offset] : entries)
-                    user->Encode(buffer, symbol_table, fixup_table, offset);
-            }
-
-            fragment.Encode(buffer, symbol_table, fixup_table);
+            for (const auto &[user, offset] : entries)
+                user->Encode(buffer, symbol_table, fixup_table, offset);
         }
+    };
+
+    for (const auto &section : m_Sections)
+    {
+        for (std::size_t i = 0; i < section->size(); ++i)
+        {
+            resolve_symbols(*section, i);
+
+            (*section)[i].Encode(buffer, symbol_table, fixup_table);
+        }
+
+        resolve_symbols(*section, section->size());
+    }
 
     // TODO: write symbol table, fixup table and buffer to object file
 }

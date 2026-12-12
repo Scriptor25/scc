@@ -340,7 +340,7 @@ toolkit::result<> scc::as::Parser::ParseLine()
             m_Primary = symbol;
     }
 
-    if (Skip(TokenType::EndOfLine))
+    if (At(TokenType::EndOfFile) || Skip(TokenType::EndOfLine))
         return {};
 
     if (Skip(TokenType::Symbol, ".section"))

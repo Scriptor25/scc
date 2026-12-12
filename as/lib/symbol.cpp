@@ -67,7 +67,7 @@ size_t scc::as::Symbol::GetIndex() const
 
 scc::as::Fragment *scc::as::Symbol::GetFragment() const
 {
-    if (!m_Section)
+    if (!m_Section || m_Index >= m_Section->size())
         return nullptr;
 
     return &(*m_Section)[m_Index];
