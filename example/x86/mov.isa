@@ -1,0 +1,264 @@
+@prefix(n) = choice {
+    (n == 16 && platform.width != 16) ||
+    (n == 32 && platform.width == 16) -> emit(8, 0x66)
+}
+
+@rex(w, r, x, b) = choice {
+    w || r || x || b -> {
+        wb = choice {
+            w -> 1
+            always -> 0
+        }
+        rb = choice {
+            r -> 1
+            always -> 0
+        }
+        xb = choice {
+            x -> 1
+            always -> 0
+        }
+        bb = choice {
+            b -> 1
+            always -> 0
+        }
+        emit(8, 0x40 | wb << 3 | rb << 2 | xb << 1 | bb)
+    }
+}
+
+@mov_x_mem(n, mem, reg, byte_N8, byte_NX) = {
+    has_base = %mem:base?
+    has_index = %mem:index?
+
+    base = %mem:base
+    index = %mem:index
+    scale = %mem:scale
+    displacement = %mem:displacement
+
+    base_low = base & 0b111
+    index_low = index & 0b111
+
+    displacement_zero = displacement == 0
+    displacement_fits_i8 = fits_signed(8, displacement)
+
+    base_requires_sib = has_base && base_low == 0b100
+    base_requires_disp32 = has_base && base_low == 0b101
+
+    no_base = !has_base
+    no_index = !has_index
+
+    no_base_no_index = no_base && no_index
+
+    requires_sib = has_index || base_requires_sib
+
+    mod = choice {
+        no_base -> 0b00
+        displacement_zero && !base_requires_disp32 -> 0b00
+        displacement_fits_i8 -> 0b01
+        always -> 0b10
+    }
+
+    rm = choice {
+        no_base_no_index -> 0b101
+        requires_sib -> 0b100
+        always -> base_low
+    }
+
+    mod_rm = (mod << 6) | (%reg & 0b111) << 3 | rm
+
+    base_code = choice {
+        has_base -> base_low
+        always -> 0b101
+    }
+    index_code = choice {
+        has_index -> index_low
+        always -> 0b100
+    }
+    scale_code = choice {
+        scale == 1 -> 0b00
+        scale == 2 -> 0b01
+        scale == 4 -> 0b10
+        scale == 8 -> 0b11
+        always -> 0b00
+    }
+
+    sib = scale_code << 6 | index_code << 3 | base_code
+
+    @prefix(n)
+
+    @rex(
+        n == 64,
+        %reg > 0b111,
+        has_index && index > 0b111,
+        has_base && base > 0b111,
+    )
+
+    choice {
+        n == 8 -> emit(8, byte_N8)
+        always -> emit(8, byte_NX)
+    }
+
+    emit(8, mod_rm)
+
+    choice {
+        requires_sib -> emit(8, sib)
+    }
+
+    choice {
+        no_base -> emit(32, displacement)
+        has_base && displacement_zero && !base_requires_disp32 -> {}
+        displacement_fits_i8 -> emit(8, displacement)
+        always -> emit(32, displacement)
+    }
+}
+
+@mov_reg_reg(n, dst, src) = {
+    @prefix(n)
+
+    @rex(
+        n == 64,
+        %src > 0b111,
+        never,
+        %dst > 0b111,
+    )
+
+    choice {
+        n == 8 -> emit(8, 0x88)
+        always -> emit(8, 0x89)
+    }
+
+    emit(8, 0xC0 | (%src & 0b111) << 3 | (%dst & 0b111))
+}
+
+@mov_mem_reg(n, dst, src) = @mov_x_mem(n, dst, src, 0x88, 0x89)
+@mov_reg_mem(n, dst, src) = @mov_x_mem(n, src, dst, 0x8A, 0x8B)
+
+@mov_reg_imm(n, dst, src) = {
+    @prefix(n)
+
+    @rex(
+        n == 64,
+        never,
+        never,
+        %dst > 0b111,
+    )
+
+    choice {
+        n == 8 -> emit(8, 0xB0 | (%dst & 0b111))
+        always -> emit(8, 0xB8 | (%dst & 0b111))
+    }
+
+    emit(n, %src)
+}
+
+@mov_mem_imm(n, m, dst, src) = {
+    has_base = %dst:base?
+    has_index = %dst:index?
+
+    base = %dst:base
+    index = %dst:index
+    scale = %dst:scale
+    displacement = %dst:displacement
+
+    base_low = base & 0b111
+    index_low = index & 0b111
+
+    displacement_zero = displacement == 0
+    displacement_fits_i8 = fits_signed(8, displacement)
+
+    base_requires_sib = has_base && base_low == 0b100
+    base_requires_disp32 = has_base && base_low == 0b101
+
+    no_base = !has_base
+    no_index = !has_index
+
+    no_base_no_index = no_base && no_index
+
+    requires_sib = has_index || base_requires_sib
+
+    mod = choice {
+        no_base -> 0b00
+        displacement_zero && !base_requires_disp32 -> 0b00
+        displacement_fits_i8 -> 0b01
+        always -> 0b10
+    }
+
+    rm = choice {
+        no_base_no_index -> 0b101
+        requires_sib -> 0b100
+        always -> base_low
+    }
+
+    mod_rm = (mod << 6) | rm
+
+    base_code = choice {
+        has_base -> base_low
+        always -> 0b101
+    }
+    index_code = choice {
+        has_index -> index_low
+        always -> 0b100
+    }
+    scale_code = choice {
+        scale == 1 -> 0b00
+        scale == 2 -> 0b01
+        scale == 4 -> 0b10
+        scale == 8 -> 0b11
+        always -> 0b00
+    }
+
+    sib = scale_code << 6 | index_code << 3 | base_code
+
+    @prefix(n)
+
+    @rex(
+        n == 64,
+        never,
+        has_index && index > 0b111,
+        has_base && base > 0b111,
+    )
+
+    choice {
+        n == 8 -> emit(8, 0xC6)
+        always -> emit(8, 0xC7)
+    }
+
+    emit(8, mod_rm)
+
+    choice {
+        requires_sib -> emit(8, sib)
+    }
+
+    choice {
+        no_base -> emit(32, displacement)
+        has_base && displacement_zero && !base_requires_disp32 -> {}
+        displacement_fits_i8 -> emit(8, displacement)
+        always -> emit(32, displacement)
+    }
+
+    emit(m, %src)
+}
+
+mov[reg< 8>, reg< 8>] = @mov_reg_reg( 8, &0, &1)
+mov[reg<16>, reg<16>] = @mov_reg_reg(16, &0, &1)
+mov[reg<32>, reg<32>] = @mov_reg_reg(32, &0, &1)
+mov[reg<64>, reg<64>] = @mov_reg_reg(64, &0, &1)
+
+mov[mem< 8>, reg< 8>] = @mov_mem_reg( 8, &0, &1)
+mov[mem<16>, reg<16>] = @mov_mem_reg(16, &0, &1)
+mov[mem<32>, reg<32>] = @mov_mem_reg(32, &0, &1)
+mov[mem<64>, reg<64>] = @mov_mem_reg(64, &0, &1)
+
+mov[reg< 8>, mem< 8>] = @mov_reg_mem( 8, &0, &1)
+mov[reg<16>, mem<16>] = @mov_reg_mem(16, &0, &1)
+mov[reg<32>, mem<32>] = @mov_reg_mem(32, &0, &1)
+mov[reg<64>, mem<64>] = @mov_reg_mem(64, &0, &1)
+
+mov[reg< 8>, imm< 8>] = @mov_reg_imm( 8, &0, &1)
+mov[reg<16>, imm<16>] = @mov_reg_imm(16, &0, &1)
+mov[reg<32>, imm<32>] = @mov_reg_imm(32, &0, &1)
+mov[reg<64>, imm<64>] = @mov_reg_imm(64, &0, &1)
+
+mov[mem< 8>, imm< 8>] = @mov_mem_imm( 8,  8, &0, &1)
+mov[mem<16>, imm<16>] = @mov_mem_imm(16, 16, &0, &1)
+mov[mem<32>, imm<32>] = @mov_mem_imm(32, 32, &0, &1)
+mov[mem<64>, imm<32>] = @mov_mem_imm(64, 32, &0, &1)

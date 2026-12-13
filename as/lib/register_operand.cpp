@@ -22,7 +22,7 @@ bool scc::as::RegisterOperand::Matches(const platform::OperandConstraint &constr
            && constraint.BitWidth == view.BitWidth;
 }
 
-scc::EncodingInput::Operand scc::as::RegisterOperand::Generate(
+scc::encode::EncodingInput::Operand scc::as::RegisterOperand::Generate(
     const Fragment *,
     std::size_t,
     SymbolTable &,

@@ -18,7 +18,7 @@ bool scc::as::SymbolAddressOperand::Matches(const platform::OperandConstraint &c
     return constraint.Kind == platform::OperandKind::Immediate;
 }
 
-scc::EncodingInput::Operand scc::as::SymbolAddressOperand::Generate(
+scc::encode::EncodingInput::Operand scc::as::SymbolAddressOperand::Generate(
     const Fragment *user,
     const std::size_t offset,
     SymbolTable &symbol_table,

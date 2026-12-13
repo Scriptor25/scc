@@ -1,50 +1,50 @@
 #include <scc/assert.hpp>
 #include <scc/encoding.hpp>
 
-std::uint64_t scc::ValueExpression::Evaluate(const EncodingInput &input) const
+std::uint64_t scc::encode::ValueExpression::Evaluate(const EncodingInput &input) const
 {
     switch (Kind)
     {
-    case ExpressionKind::Constant:
+    case ValueKind::Constant:
         return Constant;
-    case ExpressionKind::Operand:
+    case ValueKind::Operand:
         return input.Operands.at(OperandIndex).Value;
-    case ExpressionKind::Property:
+    case ValueKind::Property:
     {
         const auto &properties = input.Operands.at(OperandIndex).Properties;
         if (const auto it = properties.find(PropertyId); it != properties.end())
             return it->second;
         return UINT64_C(0);
     }
-    case ExpressionKind::Add:
+    case ValueKind::Add:
         return Values[0].Evaluate(input) + Values[1].Evaluate(input);
-    case ExpressionKind::Subtract:
+    case ValueKind::Subtract:
         return Values[0].Evaluate(input) - Values[1].Evaluate(input);
-    case ExpressionKind::Multiply:
+    case ValueKind::Multiply:
         return Values[0].Evaluate(input) * Values[1].Evaluate(input);
-    case ExpressionKind::Divide:
+    case ValueKind::Divide:
         return Values[0].Evaluate(input) / Values[1].Evaluate(input);
-    case ExpressionKind::Remainder:
+    case ValueKind::Remainder:
         return Values[0].Evaluate(input) % Values[1].Evaluate(input);
-    case ExpressionKind::BitwiseAnd:
+    case ValueKind::BitwiseAnd:
         return Values[0].Evaluate(input) & Values[1].Evaluate(input);
-    case ExpressionKind::BitwiseOr:
+    case ValueKind::BitwiseOr:
         return Values[0].Evaluate(input) | Values[1].Evaluate(input);
-    case ExpressionKind::BitwiseXOr:
+    case ValueKind::BitwiseXOr:
         return Values[0].Evaluate(input) ^ Values[1].Evaluate(input);
-    case ExpressionKind::BitwiseNot:
+    case ValueKind::BitwiseNot:
         return ~Values[0].Evaluate(input);
-    case ExpressionKind::ShiftLeft:
+    case ValueKind::ShiftLeft:
         return Values[0].Evaluate(input) << Values[1].Evaluate(input);
-    case ExpressionKind::ShiftRight:
+    case ValueKind::ShiftRight:
         return Values[0].Evaluate(input) >> Values[1].Evaluate(input);
-    case ExpressionKind::SignExtend:
+    case ValueKind::SignExtend:
         Error("TODO");
-    case ExpressionKind::ZeroExtend:
+    case ValueKind::ZeroExtend:
         Error("TODO");
-    case ExpressionKind::Truncate:
+    case ValueKind::Truncate:
         Error("TODO");
-    case ExpressionKind::BitExtract:
+    case ValueKind::BitExtract:
     {
         const auto value = Values[0].Evaluate(input);
         const auto mask =
@@ -53,14 +53,14 @@ std::uint64_t scc::ValueExpression::Evaluate(const EncodingInput &input) const
                 : (UINT64_C(1) << BitWidth) - UINT64_C(1);
         return (value >> BitOffset) & mask;
     }
-    case ExpressionKind::Select:
+    case ValueKind::Select:
         return Conditions[0].Evaluate(input) ? Values[0].Evaluate(input) : Values[1].Evaluate(input);
     default:
         Error("TODO");
     }
 }
 
-bool scc::ConditionExpression::Evaluate(const EncodingInput &input) const
+bool scc::encode::ConditionExpression::Evaluate(const EncodingInput &input) const
 {
     switch (Kind)
     {
@@ -99,7 +99,7 @@ bool scc::ConditionExpression::Evaluate(const EncodingInput &input) const
     }
 }
 
-void scc::EncodingNode::Evaluate(
+void scc::encode::EncodingNode::Evaluate(
     const EncodingInput &input,
     std::vector<std::uint8_t> &buffer) const
 {
@@ -112,7 +112,7 @@ void scc::EncodingNode::Evaluate(
         });
 }
 
-void scc::EncodingNode::Evaluate(
+void scc::encode::EncodingNode::Evaluate(
     const EncodingInput &input,
     std::vector<std::uint8_t> &buffer,
     const std::size_t offset) const
@@ -127,7 +127,7 @@ void scc::EncodingNode::Evaluate(
         });
 }
 
-void scc::EncodingNode::Evaluate(
+void scc::encode::EncodingNode::Evaluate(
     const EncodingInput &input,
     std::vector<std::uint8_t> &buffer,
     const std::function<void(std::vector<std::uint8_t> &, std::uint8_t)> &emit) const
@@ -208,45 +208,45 @@ void scc::EncodingNode::Evaluate(
     std::visit(visitor, Data);
 }
 
-scc::ValueExpression scc::encode::Constant(const std::uint64_t value)
+scc::encode::ValueExpression scc::encode::Constant(const std::uint64_t value)
 {
     return
     {
-        .Kind     = ExpressionKind::Constant,
+        .Kind     = ValueKind::Constant,
         .Constant = value,
     };
 }
 
-scc::ValueExpression scc::encode::Operand(const std::uint32_t index)
+scc::encode::ValueExpression scc::encode::Operand(const std::uint32_t index)
 {
     return
     {
-        .Kind         = ExpressionKind::Operand,
+        .Kind         = ValueKind::Operand,
         .OperandIndex = index,
     };
 }
 
-scc::ValueExpression scc::encode::Property(const std::uint32_t operand_index, const std::uint32_t property_id)
+scc::encode::ValueExpression scc::encode::Property(const std::uint32_t operand_index, const std::uint32_t property_id)
 {
     return
     {
-        .Kind         = ExpressionKind::Property,
+        .Kind         = ValueKind::Property,
         .OperandIndex = operand_index,
         .PropertyId   = property_id,
     };
 }
 
-scc::ValueExpression scc::encode::Property(const std::uint32_t operand_index, OperandProperty property_id)
+scc::encode::ValueExpression scc::encode::Property(const std::uint32_t operand_index, OperandProperty property_id)
 {
     return
     {
-        .Kind         = ExpressionKind::Property,
+        .Kind         = ValueKind::Property,
         .OperandIndex = operand_index,
         .PropertyId   = static_cast<std::uint32_t>(property_id),
     };
 }
 
-scc::ValueExpression scc::encode::Unary(const ExpressionKind kind, ValueExpression value)
+scc::encode::ValueExpression scc::encode::Unary(const ValueKind kind, ValueExpression value)
 {
     return
     {
@@ -255,7 +255,7 @@ scc::ValueExpression scc::encode::Unary(const ExpressionKind kind, ValueExpressi
     };
 }
 
-scc::ValueExpression scc::encode::Binary(const ExpressionKind kind, ValueExpression lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::Binary(const ValueKind kind, ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -264,208 +264,208 @@ scc::ValueExpression scc::encode::Binary(const ExpressionKind kind, ValueExpress
     };
 }
 
-scc::ValueExpression scc::encode::BitwiseAnd(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::BitwiseAnd(ValueExpression lhs, ValueExpression rhs)
 {
     return Binary(
-        ExpressionKind::BitwiseAnd,
+        ValueKind::BitwiseAnd,
         std::move(lhs),
         std::move(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::BitwiseOr(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::BitwiseOr(ValueExpression lhs, ValueExpression rhs)
 {
     return Binary(
-        ExpressionKind::BitwiseOr,
+        ValueKind::BitwiseOr,
         std::move(lhs),
         std::move(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::BitwiseXOr(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::BitwiseXOr(ValueExpression lhs, ValueExpression rhs)
 {
     return Binary(
-        ExpressionKind::BitwiseXOr,
+        ValueKind::BitwiseXOr,
         std::move(lhs),
         std::move(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::BitwiseAnd(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ValueExpression scc::encode::BitwiseAnd(ValueExpression lhs, const std::uint64_t rhs)
 {
     return Binary(
-        ExpressionKind::BitwiseAnd,
-        std::move(lhs),
-        Constant(rhs)
-    );
-}
-
-scc::ValueExpression scc::encode::BitwiseOr(ValueExpression lhs, const std::uint64_t rhs)
-{
-    return Binary(
-        ExpressionKind::BitwiseOr,
+        ValueKind::BitwiseAnd,
         std::move(lhs),
         Constant(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::BitwiseXOr(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ValueExpression scc::encode::BitwiseOr(ValueExpression lhs, const std::uint64_t rhs)
 {
     return Binary(
-        ExpressionKind::BitwiseXOr,
+        ValueKind::BitwiseOr,
         std::move(lhs),
         Constant(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::BitwiseAnd(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::BitwiseXOr(ValueExpression lhs, const std::uint64_t rhs)
 {
     return Binary(
-        ExpressionKind::BitwiseAnd,
-        Constant(lhs),
-        std::move(rhs)
-    );
-}
-
-scc::ValueExpression scc::encode::BitwiseOr(const std::uint64_t lhs, ValueExpression rhs)
-{
-    return Binary(
-        ExpressionKind::BitwiseOr,
-        Constant(lhs),
-        std::move(rhs)
-    );
-}
-
-scc::ValueExpression scc::encode::BitwiseXOr(const std::uint64_t lhs, ValueExpression rhs)
-{
-    return Binary(
-        ExpressionKind::BitwiseXOr,
-        Constant(lhs),
-        std::move(rhs)
-    );
-}
-
-scc::ValueExpression scc::encode::ShiftLeft(ValueExpression lhs, ValueExpression rhs)
-{
-    return Binary(
-        ExpressionKind::ShiftLeft,
-        std::move(lhs),
-        std::move(rhs)
-    );
-}
-
-scc::ValueExpression scc::encode::ShiftRight(ValueExpression lhs, ValueExpression rhs)
-{
-    return Binary(
-        ExpressionKind::ShiftRight,
-        std::move(lhs),
-        std::move(rhs)
-    );
-}
-
-scc::ValueExpression scc::encode::ShiftLeft(ValueExpression lhs, const std::uint64_t rhs)
-{
-    return Binary(
-        ExpressionKind::ShiftLeft,
+        ValueKind::BitwiseXOr,
         std::move(lhs),
         Constant(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::ShiftRight(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ValueExpression scc::encode::BitwiseAnd(const std::uint64_t lhs, ValueExpression rhs)
 {
     return Binary(
-        ExpressionKind::ShiftRight,
+        ValueKind::BitwiseAnd,
+        Constant(lhs),
+        std::move(rhs)
+    );
+}
+
+scc::encode::ValueExpression scc::encode::BitwiseOr(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return Binary(
+        ValueKind::BitwiseOr,
+        Constant(lhs),
+        std::move(rhs)
+    );
+}
+
+scc::encode::ValueExpression scc::encode::BitwiseXOr(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return Binary(
+        ValueKind::BitwiseXOr,
+        Constant(lhs),
+        std::move(rhs)
+    );
+}
+
+scc::encode::ValueExpression scc::encode::ShiftLeft(ValueExpression lhs, ValueExpression rhs)
+{
+    return Binary(
+        ValueKind::ShiftLeft,
+        std::move(lhs),
+        std::move(rhs)
+    );
+}
+
+scc::encode::ValueExpression scc::encode::ShiftRight(ValueExpression lhs, ValueExpression rhs)
+{
+    return Binary(
+        ValueKind::ShiftRight,
+        std::move(lhs),
+        std::move(rhs)
+    );
+}
+
+scc::encode::ValueExpression scc::encode::ShiftLeft(ValueExpression lhs, const std::uint64_t rhs)
+{
+    return Binary(
+        ValueKind::ShiftLeft,
         std::move(lhs),
         Constant(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::ShiftLeft(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::ShiftRight(ValueExpression lhs, const std::uint64_t rhs)
 {
     return Binary(
-        ExpressionKind::ShiftLeft,
+        ValueKind::ShiftRight,
+        std::move(lhs),
+        Constant(rhs)
+    );
+}
+
+scc::encode::ValueExpression scc::encode::ShiftLeft(const std::uint64_t lhs, ValueExpression rhs)
+{
+    return Binary(
+        ValueKind::ShiftLeft,
         Constant(lhs),
         std::move(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::ShiftRight(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ValueExpression scc::encode::ShiftRight(const std::uint64_t lhs, ValueExpression rhs)
 {
     return Binary(
-        ExpressionKind::ShiftRight,
+        ValueKind::ShiftRight,
         Constant(lhs),
         std::move(rhs)
     );
 }
 
-scc::ValueExpression scc::encode::BitExtract(
+scc::encode::ValueExpression scc::encode::BitExtract(
     ValueExpression value,
     const std::uint32_t bit_offset,
     const std::uint32_t bit_width)
 {
     return
     {
-        .Kind      = ExpressionKind::BitExtract,
+        .Kind      = ValueKind::BitExtract,
         .BitOffset = bit_offset,
         .BitWidth  = bit_width,
         .Values    = { std::move(value) },
     };
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     ConditionExpression condition,
     ValueExpression then_value,
     ValueExpression else_value)
 {
     return
     {
-        .Kind       = ExpressionKind::Select,
+        .Kind       = ValueKind::Select,
         .Values     = { std::move(then_value), std::move(else_value) },
-        .Conditions = { std::move(condition) },
+        .Conditions = { std::move(condition), Always() },
     };
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     ConditionExpression condition,
     ValueExpression then_value,
     const std::uint64_t else_value)
 {
     return
     {
-        .Kind       = ExpressionKind::Select,
+        .Kind       = ValueKind::Select,
         .Values     = { std::move(then_value), Constant(else_value) },
-        .Conditions = { std::move(condition) },
+        .Conditions = { std::move(condition), Always() },
     };
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     ConditionExpression condition,
     const std::uint64_t then_value,
     ValueExpression else_value)
 {
     return
     {
-        .Kind       = ExpressionKind::Select,
+        .Kind       = ValueKind::Select,
         .Values     = { Constant(then_value), std::move(else_value) },
-        .Conditions = { std::move(condition) },
+        .Conditions = { std::move(condition), Always() },
     };
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     ConditionExpression condition,
     const std::uint64_t then_value,
     const std::uint64_t else_value)
 {
     return
     {
-        .Kind       = ExpressionKind::Select,
+        .Kind       = ValueKind::Select,
         .Values     = { Constant(then_value), Constant(else_value) },
-        .Conditions = { std::move(condition) },
+        .Conditions = { std::move(condition), Always() },
     };
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     const bool condition,
     ValueExpression then_value,
     ValueExpression else_value)
@@ -473,7 +473,7 @@ scc::ValueExpression scc::encode::Select(
     return condition ? std::move(then_value) : std::move(else_value);
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     const bool condition,
     ValueExpression then_value,
     const std::uint64_t else_value)
@@ -481,7 +481,7 @@ scc::ValueExpression scc::encode::Select(
     return condition ? std::move(then_value) : Constant(else_value);
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     const bool condition,
     const std::uint64_t then_value,
     ValueExpression else_value)
@@ -489,7 +489,7 @@ scc::ValueExpression scc::encode::Select(
     return condition ? Constant(then_value) : std::move(else_value);
 }
 
-scc::ValueExpression scc::encode::Select(
+scc::encode::ValueExpression scc::encode::Select(
     const bool condition,
     const std::uint64_t then_value,
     const std::uint64_t else_value)
@@ -497,37 +497,37 @@ scc::ValueExpression scc::encode::Select(
     return condition ? Constant(then_value) : Constant(else_value);
 }
 
-scc::ValueExpression scc::encode::BaseRegister(const std::uint32_t operand_index)
+scc::encode::ValueExpression scc::encode::BaseRegister(const std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::BaseRegister);
 }
 
-scc::ValueExpression scc::encode::IndexRegister(const std::uint32_t operand_index)
+scc::encode::ValueExpression scc::encode::IndexRegister(const std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::IndexRegister);
 }
 
-scc::ValueExpression scc::encode::Scale(const std::uint32_t operand_index)
+scc::encode::ValueExpression scc::encode::Scale(const std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::Scale);
 }
 
-scc::ValueExpression scc::encode::Displacement(const std::uint32_t operand_index)
+scc::encode::ValueExpression scc::encode::Displacement(const std::uint32_t operand_index)
 {
     return Property(operand_index, OperandProperty::Displacement);
 }
 
-scc::ConditionExpression scc::encode::HasBaseRegister(const std::uint32_t operand_index)
+scc::encode::ConditionExpression scc::encode::HasBaseRegister(const std::uint32_t operand_index)
 {
     return Equal(Property(operand_index, OperandProperty::HasBaseRegister), 1);
 }
 
-scc::ConditionExpression scc::encode::HasIndexRegister(const std::uint32_t operand_index)
+scc::encode::ConditionExpression scc::encode::HasIndexRegister(const std::uint32_t operand_index)
 {
     return Equal(Property(operand_index, OperandProperty::HasIndexRegister), 1);
 }
 
-scc::ConditionExpression scc::encode::Always()
+scc::encode::ConditionExpression scc::encode::Always()
 {
     return
     {
@@ -535,7 +535,7 @@ scc::ConditionExpression scc::encode::Always()
     };
 }
 
-scc::ConditionExpression scc::encode::Never()
+scc::encode::ConditionExpression scc::encode::Never()
 {
     return
     {
@@ -543,7 +543,7 @@ scc::ConditionExpression scc::encode::Never()
     };
 }
 
-scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::Equal(ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -552,7 +552,7 @@ scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, ValueExpression
     };
 }
 
-scc::ConditionExpression scc::encode::Equal(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::Equal(const std::uint64_t lhs, ValueExpression rhs)
 {
     return
     {
@@ -561,7 +561,7 @@ scc::ConditionExpression scc::encode::Equal(const std::uint64_t lhs, ValueExpres
     };
 }
 
-scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ConditionExpression scc::encode::Equal(ValueExpression lhs, const std::uint64_t rhs)
 {
     return
     {
@@ -570,7 +570,7 @@ scc::ConditionExpression scc::encode::Equal(ValueExpression lhs, const std::uint
     };
 }
 
-scc::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -579,7 +579,7 @@ scc::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, ValueExpress
     };
 }
 
-scc::ConditionExpression scc::encode::NotEqual(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::NotEqual(const std::uint64_t lhs, ValueExpression rhs)
 {
     return
     {
@@ -588,7 +588,7 @@ scc::ConditionExpression scc::encode::NotEqual(const std::uint64_t lhs, ValueExp
     };
 }
 
-scc::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, const std::uint64_t rhs)
 {
     return
     {
@@ -597,7 +597,7 @@ scc::ConditionExpression scc::encode::NotEqual(ValueExpression lhs, const std::u
     };
 }
 
-scc::ConditionExpression scc::encode::LessThan(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::LessThan(ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -606,7 +606,7 @@ scc::ConditionExpression scc::encode::LessThan(ValueExpression lhs, ValueExpress
     };
 }
 
-scc::ConditionExpression scc::encode::LessThan(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::LessThan(const std::uint64_t lhs, ValueExpression rhs)
 {
     return
     {
@@ -615,7 +615,7 @@ scc::ConditionExpression scc::encode::LessThan(const std::uint64_t lhs, ValueExp
     };
 }
 
-scc::ConditionExpression scc::encode::LessThan(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ConditionExpression scc::encode::LessThan(ValueExpression lhs, const std::uint64_t rhs)
 {
     return
     {
@@ -624,7 +624,7 @@ scc::ConditionExpression scc::encode::LessThan(ValueExpression lhs, const std::u
     };
 }
 
-scc::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -633,7 +633,7 @@ scc::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, ValueExpres
     };
 }
 
-scc::ConditionExpression scc::encode::LessEqual(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::LessEqual(const std::uint64_t lhs, ValueExpression rhs)
 {
     return
     {
@@ -642,7 +642,7 @@ scc::ConditionExpression scc::encode::LessEqual(const std::uint64_t lhs, ValueEx
     };
 }
 
-scc::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, const std::uint64_t rhs)
 {
     return
     {
@@ -651,7 +651,7 @@ scc::ConditionExpression scc::encode::LessEqual(ValueExpression lhs, const std::
     };
 }
 
-scc::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -660,7 +660,7 @@ scc::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, ValueExpr
     };
 }
 
-scc::ConditionExpression scc::encode::GreaterThan(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::GreaterThan(const std::uint64_t lhs, ValueExpression rhs)
 {
     return
     {
@@ -669,7 +669,7 @@ scc::ConditionExpression scc::encode::GreaterThan(const std::uint64_t lhs, Value
     };
 }
 
-scc::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, const std::uint64_t rhs)
 {
     return
     {
@@ -678,7 +678,7 @@ scc::ConditionExpression scc::encode::GreaterThan(ValueExpression lhs, const std
     };
 }
 
-scc::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, ValueExpression rhs)
 {
     return
     {
@@ -687,7 +687,7 @@ scc::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, ValueExp
     };
 }
 
-scc::ConditionExpression scc::encode::GreaterEqual(const std::uint64_t lhs, ValueExpression rhs)
+scc::encode::ConditionExpression scc::encode::GreaterEqual(const std::uint64_t lhs, ValueExpression rhs)
 {
     return
     {
@@ -696,7 +696,7 @@ scc::ConditionExpression scc::encode::GreaterEqual(const std::uint64_t lhs, Valu
     };
 }
 
-scc::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, const std::uint64_t rhs)
+scc::encode::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, const std::uint64_t rhs)
 {
     return
     {
@@ -705,7 +705,7 @@ scc::ConditionExpression scc::encode::GreaterEqual(ValueExpression lhs, const st
     };
 }
 
-scc::ConditionExpression scc::encode::And(ConditionExpression lhs, ConditionExpression rhs)
+scc::encode::ConditionExpression scc::encode::And(ConditionExpression lhs, ConditionExpression rhs)
 {
     return
     {
@@ -714,7 +714,7 @@ scc::ConditionExpression scc::encode::And(ConditionExpression lhs, ConditionExpr
     };
 }
 
-scc::ConditionExpression scc::encode::And(const bool lhs, ConditionExpression rhs)
+scc::encode::ConditionExpression scc::encode::And(const bool lhs, ConditionExpression rhs)
 {
     return
     {
@@ -723,7 +723,7 @@ scc::ConditionExpression scc::encode::And(const bool lhs, ConditionExpression rh
     };
 }
 
-scc::ConditionExpression scc::encode::And(ConditionExpression lhs, const bool rhs)
+scc::encode::ConditionExpression scc::encode::And(ConditionExpression lhs, const bool rhs)
 {
     return
     {
@@ -732,7 +732,7 @@ scc::ConditionExpression scc::encode::And(ConditionExpression lhs, const bool rh
     };
 }
 
-scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, ConditionExpression rhs)
+scc::encode::ConditionExpression scc::encode::Or(ConditionExpression lhs, ConditionExpression rhs)
 {
     return
     {
@@ -741,7 +741,7 @@ scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, ConditionExpre
     };
 }
 
-scc::ConditionExpression scc::encode::Or(const bool lhs, ConditionExpression rhs)
+scc::encode::ConditionExpression scc::encode::Or(const bool lhs, ConditionExpression rhs)
 {
     return
     {
@@ -750,7 +750,7 @@ scc::ConditionExpression scc::encode::Or(const bool lhs, ConditionExpression rhs
     };
 }
 
-scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, const bool rhs)
+scc::encode::ConditionExpression scc::encode::Or(ConditionExpression lhs, const bool rhs)
 {
     return
     {
@@ -759,7 +759,7 @@ scc::ConditionExpression scc::encode::Or(ConditionExpression lhs, const bool rhs
     };
 }
 
-scc::ConditionExpression scc::encode::Not(ConditionExpression condition)
+scc::encode::ConditionExpression scc::encode::Not(ConditionExpression condition)
 {
     return
     {
@@ -768,7 +768,7 @@ scc::ConditionExpression scc::encode::Not(ConditionExpression condition)
     };
 }
 
-scc::ConditionExpression scc::encode::FitsUnsigned(ValueExpression value, const std::uint32_t bit_width)
+scc::encode::ConditionExpression scc::encode::FitsUnsigned(ValueExpression value, const std::uint32_t bit_width)
 {
     return
     {
@@ -778,7 +778,7 @@ scc::ConditionExpression scc::encode::FitsUnsigned(ValueExpression value, const 
     };
 }
 
-scc::ConditionExpression scc::encode::FitsSigned(ValueExpression value, const std::uint32_t bit_width)
+scc::encode::ConditionExpression scc::encode::FitsSigned(ValueExpression value, const std::uint32_t bit_width)
 {
     return
     {
@@ -788,7 +788,7 @@ scc::ConditionExpression scc::encode::FitsSigned(ValueExpression value, const st
     };
 }
 
-scc::EncodingNode scc::encode::Sequence(std::vector<EncodingNode> nodes)
+scc::encode::EncodingNode scc::encode::Sequence(std::vector<EncodingNode> nodes)
 {
     return
     {
@@ -799,7 +799,7 @@ scc::EncodingNode scc::encode::Sequence(std::vector<EncodingNode> nodes)
     };
 }
 
-scc::EncodingNode scc::encode::Choice(std::vector<EncodingChoice::Alternative> alternatives)
+scc::encode::EncodingNode scc::encode::Choice(std::vector<EncodingChoice::Alternative> alternatives)
 {
     return
     {
@@ -810,7 +810,7 @@ scc::EncodingNode scc::encode::Choice(std::vector<EncodingChoice::Alternative> a
     };
 }
 
-scc::EncodingNode scc::encode::Emit(
+scc::encode::EncodingNode scc::encode::Emit(
     const std::uint32_t bit_width,
     ValueExpression value,
     std::vector<BitMapping> mappings)
@@ -826,7 +826,7 @@ scc::EncodingNode scc::encode::Emit(
     };
 }
 
-scc::EncodingNode scc::encode::Emit(
+scc::encode::EncodingNode scc::encode::Emit(
     const std::uint32_t bit_width,
     const std::uint64_t value,
     std::vector<BitMapping> mappings)

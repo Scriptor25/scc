@@ -201,10 +201,8 @@ namespace scc::platform
     struct OperandConstraint
     {
         OperandKind Kind{};
-        RegisterClass Class{};
-
         std::uint8_t BitWidth{};
-
+        RegisterClass Class{};
         Register Name{};
     };
 
@@ -214,7 +212,7 @@ namespace scc::platform
 
         std::vector<OperandConstraint> Operands;
 
-        EncodingNode Encoding;
+        encode::EncodingNode Encoding;
     };
 
     struct MnemonicDescriptor

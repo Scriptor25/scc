@@ -123,7 +123,7 @@ void scc::as::Instruction::Encode(
         if (i < m_Operands.size())
             continue;
 
-        std::vector<EncodingInput::Operand> operands(m_Operands.size());
+        std::vector<encode::EncodingInput::Operand> operands(m_Operands.size());
         for (std::size_t j{}; j < m_Operands.size(); ++j)
             operands[j] = m_Operands[j]->Generate(
                 this,
@@ -131,7 +131,7 @@ void scc::as::Instruction::Encode(
                 symbol_table,
                 fixup_table);
 
-        const EncodingInput input
+        const encode::EncodingInput input
         {
             .Operands = std::move(operands),
         };
@@ -168,7 +168,7 @@ void scc::as::Instruction::Encode(
         if (i < m_Operands.size())
             continue;
 
-        std::vector<EncodingInput::Operand> operands(m_Operands.size());
+        std::vector<encode::EncodingInput::Operand> operands(m_Operands.size());
         for (std::size_t j{}; j < m_Operands.size(); ++j)
             operands[j] = m_Operands[j]->Generate(
                 this,
@@ -176,7 +176,7 @@ void scc::as::Instruction::Encode(
                 symbol_table,
                 fixup_table);
 
-        const EncodingInput input
+        const encode::EncodingInput input
         {
             .Operands = std::move(operands),
         };

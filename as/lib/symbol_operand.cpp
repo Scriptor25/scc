@@ -13,11 +13,11 @@ bool scc::as::SymbolOperand::Matches(const platform::OperandConstraint &constrai
     return constraint.Kind == platform::OperandKind::Memory;
 }
 
-scc::EncodingInput::Operand scc::as::SymbolOperand::Generate(
-    const Fragment *user,
-    std::size_t offset,
-    SymbolTable &symbol_table,
-    FixupTable &fixup_table) const
+scc::encode::EncodingInput::Operand scc::as::SymbolOperand::Generate(
+    const Fragment *,
+    std::size_t,
+    SymbolTable &,
+    FixupTable &) const
 {
     // TODO: get ip register for platform
     // TODO: use ip register as base register
@@ -28,27 +28,27 @@ scc::EncodingInput::Operand scc::as::SymbolOperand::Generate(
         .Value      = {},
         .Properties = {
             {
-                static_cast<std::uint32_t>(OperandProperty::HasBaseRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::HasBaseRegister),
                 UINT64_C(0),
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::HasIndexRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::HasIndexRegister),
                 UINT64_C(0),
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::BaseRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::BaseRegister),
                 UINT64_MAX,
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::IndexRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::IndexRegister),
                 UINT64_MAX,
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::Scale),
+                static_cast<std::uint32_t>(encode::OperandProperty::Scale),
                 UINT64_C(0),
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::Displacement),
+                static_cast<std::uint32_t>(encode::OperandProperty::Displacement),
                 UINT64_C(0),
             },
         },

@@ -32,11 +32,11 @@ bool scc::as::MemoryOperand::Matches(const platform::OperandConstraint &constrai
     return constraint.Kind == platform::OperandKind::Memory;
 }
 
-scc::EncodingInput::Operand scc::as::MemoryOperand::Generate(
-    const Fragment *user,
-    std::size_t offset,
-    SymbolTable &symbol_table,
-    FixupTable &fixup_table) const
+scc::encode::EncodingInput::Operand scc::as::MemoryOperand::Generate(
+    const Fragment *,
+    std::size_t,
+    SymbolTable &,
+    FixupTable &) const
 {
     std::uint64_t base_register;
     if (m_BaseRegister)
@@ -61,27 +61,27 @@ scc::EncodingInput::Operand scc::as::MemoryOperand::Generate(
         .Value      = {},
         .Properties = {
             {
-                static_cast<std::uint32_t>(OperandProperty::HasBaseRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::HasBaseRegister),
                 m_BaseRegister.has_value() ? UINT64_C(1) : UINT64_C(0),
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::HasIndexRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::HasIndexRegister),
                 m_IndexRegister.has_value() ? UINT64_C(1) : UINT64_C(0),
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::BaseRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::BaseRegister),
                 base_register,
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::IndexRegister),
+                static_cast<std::uint32_t>(encode::OperandProperty::IndexRegister),
                 index_register,
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::Scale),
+                static_cast<std::uint32_t>(encode::OperandProperty::Scale),
                 static_cast<std::uint64_t>(m_Scale),
             },
             {
-                static_cast<std::uint32_t>(OperandProperty::Displacement),
+                static_cast<std::uint32_t>(encode::OperandProperty::Displacement),
                 static_cast<std::uint64_t>(m_Displacement),
             },
         },
